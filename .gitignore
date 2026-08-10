@@ -1,0 +1,25 @@
+# Python
+venv/
+.venv/
+env/
+
+# Backend venv
+backend/venv/
+services/auth-service/venv/
+
+# Node
+node_modules/
+
+# Build
+dist/
+build/
+
+# Logs
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
