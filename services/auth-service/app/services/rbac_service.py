@@ -4,6 +4,7 @@ from app.core.exceptions import ConflictException, NotFoundException
 from app.models.permission import Permission
 from app.models.role import Role
 from app.repositories.role_repository import RoleRepository
+from app.schemas.user import UserResponse
 
 DEFAULT_ROLE_NAME = "user"
 
@@ -64,3 +65,9 @@ class RBACService:
             for role_permission in user_role.role.role_permissions:
                 codes.add(role_permission.permission.code)
         return sorted(codes)
+
+    @staticmethod
+    def to_user_response(user) -> UserResponse:
+        response = UserResponse.model_validate(user)
+        response.roles = RBACService.extract_role_names(user)
+        return response

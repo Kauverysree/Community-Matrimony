@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.core.dependencies import (
     CurrentUser,
     get_auth_service,
+    get_client_ip,
     get_current_user,
     get_otp_service,
     get_rate_limiter,
@@ -95,7 +96,7 @@ async def login(
     rate_limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
     session: Annotated[AsyncSession, Depends(get_db)],
 ):
-    ip_address = request.client.host if request.client else None
+    ip_address = get_client_ip(request)
     # Rate limit BEFORE attempting authentication so credential-stuffing/brute
     # force attempts are capped regardless of whether the password is correct.
     # See app/core/rate_limit.py for defaults and rationale (429 on trip).
@@ -164,7 +165,7 @@ async def forgot_password(
     rate_limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
     session: Annotated[AsyncSession, Depends(get_db)],
 ):
-    ip_address = request.client.host if request.client else None
+    ip_address = get_client_ip(request)
     await rate_limiter.check_and_increment(PASSWORD_FORGOT_RATE_LIMIT, ip_address, payload.email)
     user = await user_repository.get_by_email(payload.email)
     if user:
@@ -216,7 +217,7 @@ async def send_otp(
     rate_limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
     session: Annotated[AsyncSession, Depends(get_db)],
 ):
-    ip_address = request.client.host if request.client else None
+    ip_address = get_client_ip(request)
     await rate_limiter.check_and_increment(OTP_SEND_RATE_LIMIT, ip_address, payload.user_id)
     user_id = uuid.UUID(payload.user_id)
     user = await user_repository.get_by_id(user_id)

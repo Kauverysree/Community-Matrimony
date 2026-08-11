@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 import sqlalchemy as sa
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.v1.router import api_router
@@ -51,6 +52,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Compresses response bodies over the size threshold (e.g. GET /users, GET
+# /rbac/roles list payloads). Transparent to clients: same JSON, same status
+# codes, negotiated via the client's Accept-Encoding header.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 register_exception_handlers(app)
 app.include_router(api_router)

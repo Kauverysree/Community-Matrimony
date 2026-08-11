@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import OAuth2PasswordBearer
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,6 +22,10 @@ from app.services.token_service import TokenService
 from app.services.user_service import UserService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
+
+
+def get_client_ip(request: Request) -> str | None:
+    return request.client.host if request.client else None
 
 
 def get_user_repository(session: Annotated[AsyncSession, Depends(get_db)]) -> UserRepository:

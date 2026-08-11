@@ -76,6 +76,4 @@ class AuthService:
         return LoginResponse(user=user_response, tokens=tokens)
 
     def to_user_response(self, user: User) -> UserResponse:
-        response = UserResponse.model_validate(user)
-        response.roles = self.rbac_service.extract_role_names(user)
-        return response
+        return self.rbac_service.to_user_response(user)

@@ -16,12 +16,6 @@ from app.services.user_service import UserService
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
-def _to_response(user) -> UserResponse:
-    response = UserResponse.model_validate(user)
-    response.roles = RBACService.extract_role_names(user)
-    return response
-
-
 @router.get(
     "",
     response_model=list[UserResponse],
@@ -38,7 +32,7 @@ async def list_users(
         return [UserResponse.model_validate(item) for item in cached]
 
     users = await user_service.list_all()
-    response = [_to_response(user) for user in users]
+    response = [RBACService.to_user_response(user) for user in users]
     await set_cached(redis_client, USERS_LIST_CACHE_KEY, [u.model_dump(mode="json") for u in response])
     return response
 
@@ -53,7 +47,7 @@ async def get_user(
     user_service: Annotated[UserService, Depends(get_user_service)],
 ):
     user = await user_service.get_by_id(user_id)
-    return _to_response(user)
+    return RBACService.to_user_response(user)
 
 
 @router.patch(
@@ -71,4 +65,4 @@ async def set_user_active(
     user = await user_service.set_active(user_id, payload.is_active)
     await session.commit()
     await invalidate(redis_client, USERS_LIST_CACHE_KEY)
-    return _to_response(user)
+    return RBACService.to_user_response(user)
