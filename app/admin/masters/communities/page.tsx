@@ -35,11 +35,15 @@ export default function CommunitiesMasterPage() {
 
   const activeReligion = religions.find((r) => r.id === activeReligionId) ?? religions[0];
 
-  const filteredCommunities = activeReligion.communities.filter((c) => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return c.name.toLowerCase().includes(q) || c.subCommunities.some((s) => s.name.toLowerCase().includes(q));
-  });
+  const filteredCommunities = React.useMemo(
+    () =>
+      activeReligion.communities.filter((c) => {
+        if (!search) return true;
+        const q = search.toLowerCase();
+        return c.name.toLowerCase().includes(q) || c.subCommunities.some((s) => s.name.toLowerCase().includes(q));
+      }),
+    [activeReligion, search],
+  );
 
   const toggleExpanded = (communityId: string) => {
     setExpanded((prev) => {

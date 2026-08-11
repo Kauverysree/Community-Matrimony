@@ -117,8 +117,12 @@ export default function CommunityAdminsPage() {
   const [search, setSearch] = React.useState("");
   const [dialogState, setDialogState] = React.useState<"create" | CommunityAdmin | null>(null);
 
-  const filtered = admins.filter((a) =>
-    `${a.fullName} ${a.officeCode} ${a.officeName} ${a.city}`.toLowerCase().includes(search.toLowerCase()),
+  const filtered = React.useMemo(
+    () =>
+      admins.filter((a) =>
+        `${a.fullName} ${a.officeCode} ${a.officeName} ${a.city}`.toLowerCase().includes(search.toLowerCase()),
+      ),
+    [admins, search],
   );
 
   const toggleStatus = (id: string) => {

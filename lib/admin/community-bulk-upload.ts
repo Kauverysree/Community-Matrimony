@@ -1,5 +1,3 @@
-import * as XLSX from "xlsx";
-
 import type { ReligionSeed, CommunitySeed } from "@/lib/admin/community-master-data";
 
 export interface CommunityBulkRow {
@@ -10,7 +8,10 @@ export interface CommunityBulkRow {
 
 const TEMPLATE_COLUMNS = ["Religion", "Community", "Sub-Community"];
 
-export function downloadCommunityTemplate() {
+export async function downloadCommunityTemplate() {
+  // Loaded on demand so the ~1MB xlsx library isn't in this page's initial
+  // bundle - only fetched when an admin actually downloads/uploads a sheet.
+  const XLSX = await import("xlsx");
   const sheet = XLSX.utils.aoa_to_sheet([
     TEMPLATE_COLUMNS,
     ["Hindu", "Mudaliar", "Sengunthar"],
@@ -26,6 +27,7 @@ function normalizeKey(key: string) {
 }
 
 export async function parseCommunityWorkbook(file: File): Promise<CommunityBulkRow[]> {
+  const XLSX = await import("xlsx");
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: "array" });
   const firstSheetName = workbook.SheetNames[0];
