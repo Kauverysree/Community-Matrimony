@@ -1,0 +1,8 @@
+# Dev/test-only dependencies. Not installed in the production image
+# (Dockerfile only installs requirements.txt) - additive, does not change
+# runtime dependencies or the production container.
+-r requirements.txt
+pytest==8.3.4
+pytest-asyncio==0.25.0
+fakeredis==2.26.2
+pip-audit==2.7.3

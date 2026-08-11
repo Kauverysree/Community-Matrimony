@@ -1,4 +1,5 @@
 from app.core.exceptions import ConflictException, UnauthorizedException
+from app.core.logging import get_logger
 from app.core.security import hash_password, verify_password
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
@@ -6,6 +7,8 @@ from app.schemas.auth import LoginResponse
 from app.schemas.user import UserRegisterRequest, UserResponse
 from app.services.rbac_service import RBACService
 from app.services.token_service import TokenService
+
+logger = get_logger(__name__)
 
 
 class AuthService:
@@ -50,9 +53,12 @@ class AuthService:
     async def authenticate(self, email: str, password: str) -> User:
         user = await self.user_repository.get_by_email(email)
         if not user or not verify_password(password, user.hashed_password):
+            logger.warning("auth event=login_failed reason=invalid_credentials")
             raise UnauthorizedException("Invalid email or password")
         if not user.is_active:
+            logger.warning("auth event=login_failed reason=account_deactivated user_id=%s", user.id)
             raise UnauthorizedException("Account is deactivated")
+        logger.info("auth event=login_succeeded user_id=%s", user.id)
         return user
 
     async def login(

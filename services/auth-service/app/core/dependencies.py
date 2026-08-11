@@ -3,9 +3,12 @@ from typing import Annotated
 
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ForbiddenException, UnauthorizedException
+from app.core.rate_limit import RateLimiter
+from app.core.redis import get_redis
 from app.core.security import decode_token
 from app.db.session import get_db
 from app.repositories.otp_repository import OTPRepository
@@ -51,6 +54,10 @@ def get_otp_service(otp_repository: Annotated[OTPRepository, Depends(get_otp_rep
 
 def get_user_service(user_repository: Annotated[UserRepository, Depends(get_user_repository)]) -> UserService:
     return UserService(user_repository)
+
+
+def get_rate_limiter(redis_client: Annotated[Redis, Depends(get_redis)]) -> RateLimiter:
+    return RateLimiter(redis_client)
 
 
 def get_auth_service(

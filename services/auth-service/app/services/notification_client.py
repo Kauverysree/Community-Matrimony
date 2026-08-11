@@ -26,7 +26,9 @@ class NotificationClient:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 await client.post(f"{NOTIFICATION_SERVICE_URL}{path}", json=payload)
         except httpx.HTTPError:
-            logger.warning("Notification Service unreachable; payload=%s%s", path, payload)
+            # Do not log `payload` here: it can contain OTP codes / password-reset
+            # tokens, which must never be written to logs.
+            logger.warning("Notification Service unreachable; endpoint=%s", path)
 
 
 notification_client = NotificationClient()
