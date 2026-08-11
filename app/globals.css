@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Admin surfaces: elegant blush/rose-gold palette, matched to the
+     brand's soft-pink editorial look rather than a generic SaaS theme. */
+  --admin-bg: #fdf6f4;
+  --admin-surface: #ffffff;
+  --admin-surface-2: #fbeeec;
+  --admin-border: #f1dfda;
+  --admin-sidebar: #fffbfa;
+  --admin-sidebar-foreground: #8a6a67;
+  --admin-primary: #c2707a;
+  --admin-primary-dark: #a85862;
+  --admin-primary-light: #fbe8e8;
+  --admin-gold: #c9a15e;
+  --admin-ring: #c2707a;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+
+  --admin-bg: #1c1416;
+  --admin-surface: #241a1c;
+  --admin-surface-2: #2c2022;
+  --admin-border: #3a2b2e;
+  --admin-sidebar: #1a1315;
+  --admin-sidebar-foreground: #cbaba8;
+  --admin-primary: #e08d95;
+  --admin-primary-dark: #c2707a;
+  --admin-primary-light: #3a2225;
+  --admin-gold: #d9b878;
+  --admin-ring: #e08d95;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-lato), Lato, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Luxury floral wedding palette (Blush -> Mulberry) + champagne/cream
+     accents. Uniquely prefixed so it can't collide with Tailwind's
+     built-in rose, pink, and fuchsia color scales. */
+  --color-wed-blush: #f9efea;
+  --color-wed-petal: #f6d9d8;
+  --color-wed-rose: #e7a9b2;
+  --color-wed-peony: #d97d98;
+  --color-wed-pink: #d85f82;
+  --color-wed-flamingo: #d84e71;
+  --color-wed-fuchsia: #c92f73;
+  --color-wed-raspberry: #a52a62;
+  --color-wed-magenta: #8a295e;
+  --color-wed-mulberry: #6b214d;
+  --color-wed-gold: #d7b377;
+  --color-wed-cream: #fff8f3;
+  --color-wed-ivory: #fffcf9;
+  --color-wed-brown: #5b3a3a;
+
+  /* Brand palette: single source of truth - every component should
+     reference these tokens rather than ad hoc Tailwind color names.
+     Repointed to the wedding palette; admin surfaces stay on their own
+     --admin-* tokens via the .admin-scope overrides below. */
+  --color-brand: var(--color-wed-mulberry);
+  --color-brand-dark: var(--color-wed-magenta);
+  --color-brand-light: var(--color-wed-blush);
+
+  --color-accent: var(--color-wed-flamingo);
+  --color-accent-dark: var(--color-wed-raspberry);
+  --color-accent-light: var(--color-wed-petal);
+
+  /* Admin dashboard palette */
+  --color-admin-bg: var(--admin-bg);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-surface-2: var(--admin-surface-2);
+  --color-admin-border: var(--admin-border);
+  --color-admin-sidebar: var(--admin-sidebar);
+  --color-admin-sidebar-foreground: var(--admin-sidebar-foreground);
+  --color-admin-primary: var(--admin-primary);
+  --color-admin-primary-dark: var(--admin-primary-dark);
+  --color-admin-primary-light: var(--admin-primary-light);
+  --color-admin-gold: var(--admin-gold);
+  --color-admin-ring: var(--admin-ring);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-lato), Lato, sans-serif;
+}
+
+/* The whole application standardizes on a single typeface (Lato); the
+   .wedding-scope class is kept as a styling hook for consumer-facing pages
+   but no longer swaps in a different font family. */
+
+@layer utilities {
+  .glass-card {
+    background: color-mix(in oklab, var(--admin-surface) 92%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--admin-border);
+  }
+
+  .shadow-luxe {
+    box-shadow:
+      0 2px 8px -2px rgb(107 33 77 / 0.08),
+      0 12px 32px -8px rgb(107 33 77 / 0.16);
+  }
+
+  .paper-texture {
+    background-color: var(--color-wed-cream);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgb(215 179 119 / 0.06) 0, transparent 45%),
+      radial-gradient(circle at 80% 60%, rgb(216 78 113 / 0.05) 0, transparent 40%),
+      radial-gradient(circle at 50% 90%, rgb(107 33 77 / 0.04) 0, transparent 40%);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--admin-border);
+    border-radius: 9999px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  #print-area {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    margin: 12mm;
+  }
 }
