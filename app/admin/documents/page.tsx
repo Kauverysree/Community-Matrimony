@@ -40,8 +40,8 @@ export default function DocumentsPage() {
     <div className="flex flex-col gap-4">
       <Breadcrumb items={[{ label: "Documents" }]} />
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Document Verification</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Review and moderate uploaded identity & educational documents.</p>
+        <h1 className="heading-section">Document Verification</h1>
+        <p className="text-muted">Review and moderate uploaded identity & educational documents.</p>
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>

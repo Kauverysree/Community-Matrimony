@@ -67,7 +67,7 @@ export function ProfileDetailView({ profile }: { profile: Profile }) {
                 <VerificationBadge status={profile.verification} />
                 <StatusBadge status={profile.status} />
               </div>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="text-muted">
                 {profile.profileId} · {profile.age} yrs · {profile.city}, {profile.state}
               </p>
             </div>

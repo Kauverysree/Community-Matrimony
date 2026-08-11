@@ -7,8 +7,8 @@ export default function BrideManagementPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Breadcrumb items={[{ label: "Bride Management" }]} />
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Bride Management</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <h1 className="heading-section">Bride Management</h1>
+        <p className="text-muted">
           Manage, verify, and moderate all bride profiles on the platform.
         </p>
       </div>

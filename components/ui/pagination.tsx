@@ -25,7 +25,7 @@ export function Pagination({
 
   return (
     <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-muted">
         Showing <span className="font-medium text-zinc-800 dark:text-zinc-100">{start}-{end}</span> of{" "}
         <span className="font-medium text-zinc-800 dark:text-zinc-100">{total}</span>
       </p>

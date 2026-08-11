@@ -36,8 +36,8 @@ export default function CmsPage() {
     <div className="flex flex-col gap-4">
       <Breadcrumb items={[{ label: "CMS" }]} />
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Content Management</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Manage static pages shown across the public site.</p>
+        <h1 className="heading-section">Content Management</h1>
+        <p className="text-muted">Manage static pages shown across the public site.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

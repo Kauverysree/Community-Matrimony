@@ -28,8 +28,8 @@ export default function NotificationsPage() {
     <div className="flex flex-col gap-4">
       <Breadcrumb items={[{ label: "Notifications" }]} />
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Notification Center</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Compose and broadcast Push, SMS, or Email campaigns.</p>
+        <h1 className="heading-section">Notification Center</h1>
+        <p className="text-muted">Compose and broadcast Push, SMS, or Email campaigns.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">

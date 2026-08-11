@@ -32,8 +32,8 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-4">
       <Breadcrumb items={[{ label: "Settings" }]} />
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Settings</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Configure platform-wide settings and integrations.</p>
+        <h1 className="heading-section">Settings</h1>
+        <p className="text-muted">Configure platform-wide settings and integrations.</p>
       </div>
 
       <Tabs defaultValue="general">

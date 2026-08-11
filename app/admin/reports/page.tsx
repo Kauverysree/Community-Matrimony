@@ -26,8 +26,8 @@ export default function ReportsPage() {
       <Breadcrumb items={[{ label: "Reports" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Reports</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">Registrations, revenue, communities, states, and payments.</p>
+          <h1 className="heading-section">Reports</h1>
+          <p className="text-muted">Registrations, revenue, communities, states, and payments.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => toast.success("Report downloaded as PDF")}>

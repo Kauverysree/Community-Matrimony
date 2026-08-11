@@ -6,8 +6,8 @@ export default function NewGroomProfilePage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Breadcrumb items={[{ label: "Groom Management", href: "/admin/grooms" }, { label: "Create Profile" }]} />
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Create Groom Profile</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Fill in each step to publish a new groom profile.</p>
+        <h1 className="heading-section">Create Groom Profile</h1>
+        <p className="text-muted">Fill in each step to publish a new groom profile.</p>
       </div>
       <ProfileWizard gender="groom" />
     </div>

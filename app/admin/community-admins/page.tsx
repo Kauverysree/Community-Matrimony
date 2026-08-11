@@ -142,8 +142,8 @@ export default function CommunityAdminsPage() {
       <Breadcrumb items={[{ label: "Community Admin Management" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Community Admin Management</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <h1 className="heading-section">Community Admin Management</h1>
+          <p className="text-muted">
             Create office-level admins scoped to a religion, community, and office code.
           </p>
         </div>
@@ -238,7 +238,7 @@ export default function CommunityAdminsPage() {
                 </p>
                 <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
                   {PERMISSION_LIST.map((perm) => (
-                    <p key={perm} className="text-sm text-zinc-500 dark:text-zinc-400">• {perm}</p>
+                    <p key={perm} className="text-muted">• {perm}</p>
                   ))}
                 </div>
                 <p className="text-xs text-zinc-400">

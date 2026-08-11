@@ -34,8 +34,8 @@ export default function AdvertisementsPage() {
       <Breadcrumb items={[{ label: "Advertisement Management" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Advertisement Management</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">Manage promotional banners across the platform.</p>
+          <h1 className="heading-section">Advertisement Management</h1>
+          <p className="text-muted">Manage promotional banners across the platform.</p>
         </div>
         <Button onClick={() => toast.success("New advertisement draft created")}>
           <Plus className="h-4 w-4" /> Add Advertisement

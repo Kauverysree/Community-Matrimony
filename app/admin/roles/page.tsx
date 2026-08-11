@@ -53,8 +53,8 @@ export default function RolesPage() {
     <div className="flex flex-col gap-4">
       <Breadcrumb items={[{ label: "Roles & Permissions" }]} />
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Roles & Permissions</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Control what each admin role can view and manage.</p>
+        <h1 className="heading-section">Roles & Permissions</h1>
+        <p className="text-muted">Control what each admin role can view and manage.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">

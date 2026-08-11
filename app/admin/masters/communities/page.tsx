@@ -140,8 +140,8 @@ export default function CommunitiesMasterPage() {
       <Breadcrumb items={[{ label: "Community" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Community</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <h1 className="heading-section">Community</h1>
+          <p className="text-muted">
             Religion, community/caste, and sub-community master data — all in one place.
           </p>
         </div>

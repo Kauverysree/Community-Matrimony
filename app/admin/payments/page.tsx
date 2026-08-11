@@ -34,8 +34,8 @@ export default function PaymentsPage() {
     <div className="flex flex-col gap-4">
       <Breadcrumb items={[{ label: "Payments" }]} />
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Payment Management</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Track revenue, transactions, and refunds across the platform.</p>
+        <h1 className="heading-section">Payment Management</h1>
+        <p className="text-muted">Track revenue, transactions, and refunds across the platform.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

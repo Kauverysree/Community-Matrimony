@@ -39,8 +39,8 @@ export default function PlansPage() {
       <Breadcrumb items={[{ label: "Plans" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Subscription Plans</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">Create and manage membership tiers.</p>
+          <h1 className="heading-section">Subscription Plans</h1>
+          <p className="text-muted">Create and manage membership tiers.</p>
         </div>
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4" /> Create Plan

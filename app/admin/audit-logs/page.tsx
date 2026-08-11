@@ -54,8 +54,8 @@ export default function AuditLogsPage() {
       <Breadcrumb items={[{ label: "Audit Logs" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Audit Logs</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">Every administrative action, tracked for accountability.</p>
+          <h1 className="heading-section">Audit Logs</h1>
+          <p className="text-muted">Every administrative action, tracked for accountability.</p>
         </div>
         <div className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />

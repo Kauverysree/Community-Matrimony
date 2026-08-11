@@ -29,8 +29,8 @@ export default function SubscriptionsPage() {
       <Breadcrumb items={[{ label: "Subscriptions" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Active Subscriptions</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">{filtered.length} paying members across all plans.</p>
+          <h1 className="heading-section">Active Subscriptions</h1>
+          <p className="text-muted">{filtered.length} paying members across all plans.</p>
         </div>
         <Input
           value={search}

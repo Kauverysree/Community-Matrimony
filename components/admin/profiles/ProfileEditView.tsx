@@ -53,7 +53,7 @@ export function ProfileEditView({ profile }: { profile: Profile }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Edit Profile</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">{profile.name} · {profile.profileId}</p>
+          <p className="text-muted">{profile.name} · {profile.profileId}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>
           <History className="h-4 w-4" /> Version History

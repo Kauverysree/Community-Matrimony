@@ -137,6 +137,18 @@ body {
     width: 0;
     height: 0;
   }
+
+  /* Shared text treatments repeated verbatim across 20-25 admin/dashboard
+     files (secondary/help text, section headings). Consolidated here so the
+     class list at each call site stays short and the styling has one source
+     of truth; output CSS is identical to the inlined utility list. */
+  .text-muted {
+    @apply text-sm text-zinc-500 dark:text-zinc-400;
+  }
+
+  .heading-section {
+    @apply text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50;
+  }
 }
 
 @media print {

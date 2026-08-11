@@ -67,7 +67,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   if (!isReady) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <span className="text-sm text-zinc-500 dark:text-zinc-400">Loading...</span>
+        <span className="text-muted">Loading...</span>
       </div>
     );
   }

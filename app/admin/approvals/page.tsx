@@ -30,8 +30,8 @@ export default function ProfileApprovalPage() {
     <div className="flex flex-col gap-4">
       <Breadcrumb items={[{ label: "Profile Approval" }]} />
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Profile Approval Queue</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{pending.length} profiles awaiting moderation decision.</p>
+        <h1 className="heading-section">Profile Approval Queue</h1>
+        <p className="text-muted">{pending.length} profiles awaiting moderation decision.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

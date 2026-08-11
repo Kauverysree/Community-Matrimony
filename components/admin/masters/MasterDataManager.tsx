@@ -75,7 +75,7 @@ export function MasterDataManager({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">{title}</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+          <p className="text-muted">{description}</p>
         </div>
         <Button onClick={openCreate}>
           <Plus className="h-4 w-4" /> Add {itemLabel}

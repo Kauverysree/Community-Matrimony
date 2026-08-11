@@ -35,8 +35,8 @@ export default function SuccessStoriesPage() {
       <Breadcrumb items={[{ label: "Success Stories" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Success Stories</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">Celebrate couples who found each other on the platform.</p>
+          <h1 className="heading-section">Success Stories</h1>
+          <p className="text-muted">Celebrate couples who found each other on the platform.</p>
         </div>
         <Button onClick={() => toast.success("New story draft created")}>
           <Plus className="h-4 w-4" /> Add Story
