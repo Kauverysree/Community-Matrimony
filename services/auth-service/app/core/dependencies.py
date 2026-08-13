@@ -7,21 +7,29 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ForbiddenException, UnauthorizedException
+from app.core.logging import get_logger
 from app.core.rate_limit import RateLimiter
 from app.core.redis import get_redis
 from app.core.security import decode_token
 from app.db.session import get_db
+from app.repositories.audit_log_repository import AuditLogRepository
+from app.repositories.community_repository import CommunityRepository
+from app.repositories.master_list_repository import MasterListRepository
 from app.repositories.otp_repository import OTPRepository
+from app.repositories.profile_repository import ProfileRepository
 from app.repositories.role_repository import RoleRepository
 from app.repositories.token_repository import TokenRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.services.otp_service import OTPService
+from app.services.profile_service import ProfileService
 from app.services.rbac_service import RBACService
 from app.services.token_service import TokenService
 from app.services.user_service import UserService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
+
+logger = get_logger(__name__)
 
 
 def get_client_ip(request: Request) -> str | None:
@@ -60,6 +68,36 @@ def get_user_service(user_repository: Annotated[UserRepository, Depends(get_user
     return UserService(user_repository)
 
 
+def get_profile_repository(session: Annotated[AsyncSession, Depends(get_db)]) -> ProfileRepository:
+    return ProfileRepository(session)
+
+
+def get_audit_log_repository(session: Annotated[AsyncSession, Depends(get_db)]) -> AuditLogRepository:
+    return AuditLogRepository(session)
+
+
+def get_community_repository(session: Annotated[AsyncSession, Depends(get_db)]) -> CommunityRepository:
+    return CommunityRepository(session)
+
+
+def get_master_list_repository(session: Annotated[AsyncSession, Depends(get_db)]) -> MasterListRepository:
+    return MasterListRepository(session)
+
+
+def get_profile_service(
+    profile_repository: Annotated[ProfileRepository, Depends(get_profile_repository)],
+    user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+    rbac_service: Annotated[RBACService, Depends(get_rbac_service)],
+) -> ProfileService:
+    return ProfileService(profile_repository, user_repository, rbac_service)
+
+
+async def get_access_token(token: Annotated[str | None, Depends(oauth2_scheme)]) -> str:
+    if not token:
+        raise UnauthorizedException("Not authenticated")
+    return token
+
+
 def get_rate_limiter(redis_client: Annotated[Redis, Depends(get_redis)]) -> RateLimiter:
     return RateLimiter(redis_client)
 
@@ -79,22 +117,41 @@ class CurrentUser:
         self.permissions = permissions
 
 
-async def get_current_user(token: Annotated[str | None, Depends(oauth2_scheme)]) -> CurrentUser:
+async def get_current_user(
+    request: Request, token: Annotated[str | None, Depends(oauth2_scheme)]
+) -> CurrentUser:
     if not token:
+        logger.info("auth_rejected path=%s reason=missing_bearer_token", request.url.path)
         raise UnauthorizedException("Not authenticated")
     try:
         payload = decode_token(token)
     except ValueError as exc:
+        logger.info("auth_rejected path=%s reason=invalid_or_expired_token", request.url.path)
         raise UnauthorizedException("Invalid or expired access token") from exc
 
     if payload.get("type") != "access":
+        logger.info("auth_rejected path=%s reason=wrong_token_type user_id=%s", request.url.path, payload.get("sub"))
         raise UnauthorizedException("Token is not an access token")
 
+    logger.debug("auth_accepted path=%s user_id=%s", request.url.path, payload.get("sub"))
     return CurrentUser(
         user_id=uuid.UUID(payload["sub"]),
         roles=payload.get("roles", []),
         permissions=payload.get("permissions", []),
     )
+
+
+async def get_current_db_user(
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+):
+    """Profile scope enforcement (ProfileService) needs User.community/
+    district/place, which aren't in the JWT — CurrentUser only carries
+    roles/permissions. This re-fetches the full row for routes that need it."""
+    user = await user_repository.get_by_id(current_user.user_id)
+    if not user:
+        raise UnauthorizedException("User not found")
+    return user
 
 
 def require_permission(permission_code: str):

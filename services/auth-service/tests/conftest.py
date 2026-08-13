@@ -67,16 +67,29 @@ async def client(session_factory, fake_redis):
     app.dependency_overrides[get_db] = _get_test_db
     app.dependency_overrides[get_redis] = _get_fake_redis
 
+    # sqladmin's ModelViews are bound to the production engine at mount time
+    # (see app/core/admin.py) with no per-request override hook, but the
+    # admin login/auth DB lookups go through a swappable session_factory —
+    # point it at this test's in-memory DB the same way get_db is overridden
+    # above, and restore it after so tests don't leak state to each other.
+    original_admin_session_factory = app.state.admin_auth_backend.session_factory
+    app.state.admin_auth_backend.session_factory = session_factory
+
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         ac.session_factory = session_factory  # exposed for tests that need direct DB access
         yield ac
 
     app.dependency_overrides.clear()
+    app.state.admin_auth_backend.session_factory = original_admin_session_factory
 
 
 def unique_email() -> str:
     return f"test-{uuid.uuid4().hex[:12]}@example.com"
+
+
+def unique_username() -> str:
+    return f"admin_{uuid.uuid4().hex[:10]}"
 
 
 async def seed_role(client, name: str, description: str | None = None) -> None:

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 from app.core.config import settings
 from app.core.exceptions import UnauthorizedException
+from app.core.logging import get_logger
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -15,6 +16,8 @@ from app.models.refresh_token import RefreshToken
 from app.repositories.token_repository import TokenRepository
 from app.schemas.token import TokenPairResponse
 
+logger = get_logger(__name__)
+
 
 class TokenService:
     def __init__(self, token_repository: TokenRepository):
@@ -23,8 +26,12 @@ class TokenService:
     async def issue_token_pair(
         self, user_id: uuid.UUID, roles: list[str], permissions: list[str],
         device_info: str | None = None, ip_address: str | None = None,
+        community: str | None = None, district: str | None = None, place: str | None = None,
+        office_code: str | None = None,
     ) -> TokenPairResponse:
-        access_token = create_access_token(str(user_id), roles, permissions)
+        access_token = create_access_token(
+            str(user_id), roles, permissions, community, district, place, office_code,
+        )
         raw_refresh_token, _ = create_refresh_token(str(user_id))
 
         refresh_token_record = RefreshToken(
@@ -44,6 +51,8 @@ class TokenService:
 
     async def rotate_refresh_token(
         self, raw_refresh_token: str, roles: list[str], permissions: list[str],
+        community: str | None = None, district: str | None = None, place: str | None = None,
+        office_code: str | None = None,
     ) -> tuple[TokenPairResponse, uuid.UUID]:
         try:
             payload = decode_token(raw_refresh_token)
@@ -56,13 +65,18 @@ class TokenService:
         token_hash = hash_token(raw_refresh_token)
         stored_token = await self.token_repository.get_refresh_token_by_hash(token_hash)
         if not stored_token or stored_token.is_revoked:
+            logger.info("refresh_rejected reason=revoked_or_unknown_token")
             raise UnauthorizedException("Refresh token has been revoked")
         if stored_token.expires_at < datetime.now(timezone.utc):
+            logger.info("refresh_rejected reason=stored_token_expired user_id=%s", stored_token.user_id)
             raise UnauthorizedException("Refresh token has expired")
 
         user_id = uuid.UUID(payload["sub"])
         await self.token_repository.revoke_refresh_token(stored_token)
-        new_pair = await self.issue_token_pair(user_id, roles, permissions)
+        new_pair = await self.issue_token_pair(
+            user_id, roles, permissions,
+            community=community, district=district, place=place, office_code=office_code,
+        )
         return new_pair, user_id
 
     async def revoke_refresh_token(self, raw_refresh_token: str) -> None:

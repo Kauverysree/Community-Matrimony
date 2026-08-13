@@ -17,16 +17,20 @@ from app.core.dependencies import (
     get_token_service,
     get_user_repository,
     get_user_service,
+    require_permission,
 )
-from app.core.exceptions import NotFoundException
+from app.core.exceptions import NotFoundException, UnauthorizedException
 from app.core.logging import get_logger
 from app.core.rate_limit import LOGIN_RATE_LIMIT, OTP_SEND_RATE_LIMIT, PASSWORD_FORGOT_RATE_LIMIT, RateLimiter
 from app.core.redis import get_redis
 from app.core.security import decode_token
 from app.db.session import get_db
+from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import (
     ForgotPasswordRequest,
+    LoginOtpRequestRequest,
+    LoginOtpVerifyRequest,
     LoginRequest,
     LoginResponse,
     LogoutRequest,
@@ -36,7 +40,7 @@ from app.schemas.auth import (
     ResetPasswordRequest,
 )
 from app.schemas.token import RefreshTokenRequest, TokenPairResponse
-from app.schemas.user import ChangePasswordRequest, UserRegisterRequest, UserResponse
+from app.schemas.user import ChangePasswordRequest, CreateScopedAdminRequest, UserRegisterRequest, UserResponse
 from app.services.auth_service import AuthService
 from app.services.notification_client import notification_client
 from app.services.otp_service import OTPService
@@ -46,6 +50,19 @@ from app.services.user_service import UserService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 logger = get_logger(__name__)
+
+
+async def resolve_login_identifier(
+    user_repository: UserRepository, identifier: str
+) -> tuple[User | None, str]:
+    """Login-via-OTP accepts either an email or a phone number in one field;
+    resolve which it is and look the user up accordingly. Returns the
+    notification channel alongside the user since it's derived from the same
+    "@" check and every caller needs both."""
+    identifier = identifier.strip()
+    if "@" in identifier:
+        return await user_repository.get_by_email(identifier), "email"
+    return await user_repository.get_by_phone(identifier), "sms"
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
@@ -88,6 +105,29 @@ async def register_admin(
     return auth_service.to_user_response(user)
 
 
+@router.post(
+    "/admin",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Authentication"],
+    summary="Create a community/location-scoped admin (super admin only)",
+    dependencies=[Depends(require_permission("admin:create"))],
+)
+async def create_admin(
+    payload: CreateScopedAdminRequest,
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+    redis_client: Annotated[Redis, Depends(get_redis)],
+    session: Annotated[AsyncSession, Depends(get_db)],
+):
+    # Only a caller holding admin:create (seeded on the super_admin role, see
+    # app/db/seed.py) can reach this — a plain "admin" login gets 403, which is
+    # what keeps the "User Creation" feature invisible to non-super-admins.
+    user = await auth_service.create_scoped_admin(payload)
+    await session.commit()
+    await invalidate(redis_client, USERS_LIST_CACHE_KEY)
+    return auth_service.to_user_response(user)
+
+
 @router.post("/login", response_model=LoginResponse)
 async def login(
     payload: LoginRequest,
@@ -120,16 +160,26 @@ async def refresh_token(
 ):
     # Roles/permissions embedded in a fresh token must reflect current DB state,
     # so we look the user up again rather than trusting the old token's claims.
-    payload_claims = decode_token(payload.refresh_token)
+    try:
+        payload_claims = decode_token(payload.refresh_token)
+    except ValueError as exc:
+        logger.info("refresh_rejected reason=invalid_or_expired_token")
+        raise UnauthorizedException("Invalid or expired refresh token") from exc
     user = await user_repository.get_by_id(uuid.UUID(payload_claims["sub"]))
     if not user:
+        logger.info("refresh_rejected reason=user_not_found user_id=%s", payload_claims.get("sub"))
         raise NotFoundException("User not found")
 
     roles = RBACService.extract_role_names(user)
     permissions = RBACService.extract_permission_codes(user)
 
-    new_pair, _ = await token_service.rotate_refresh_token(payload.refresh_token, roles, permissions)
+    new_pair, _ = await token_service.rotate_refresh_token(
+        payload.refresh_token, roles, permissions,
+        community=user.community, district=user.district, place=user.place,
+        office_code=user.office_code,
+    )
     await session.commit()
+    logger.debug("refresh_accepted user_id=%s", user.id)
     return new_pair
 
 
@@ -254,6 +304,65 @@ async def verify_otp(
 
     await session.commit()
     return MessageResponse(message="OTP verified successfully")
+
+
+@router.post("/otp/login/request", response_model=MessageResponse)
+async def request_login_otp(
+    payload: LoginOtpRequestRequest,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    otp_service: Annotated[OTPService, Depends(get_otp_service)],
+    user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+    rate_limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
+    session: Annotated[AsyncSession, Depends(get_db)],
+):
+    ip_address = get_client_ip(request)
+    await rate_limiter.check_and_increment(OTP_SEND_RATE_LIMIT, ip_address, payload.identifier)
+    user, channel = await resolve_login_identifier(user_repository, payload.identifier)
+    if user and user.is_active:
+        code = await otp_service.generate_and_store(user.id, "login", channel)
+        await session.commit()
+        background_tasks.add_task(notification_client.send_otp, user.email, user.phone, channel, code)
+    # Always return a generic message to avoid leaking whether the email/phone is
+    # registered (same rationale as /password/forgot).
+    return MessageResponse(message="If that account exists, a login code has been sent")
+
+
+@router.post("/otp/login/verify", response_model=LoginResponse)
+async def verify_login_otp(
+    payload: LoginOtpVerifyRequest,
+    request: Request,
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+    otp_service: Annotated[OTPService, Depends(get_otp_service)],
+    user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+    rate_limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
+    session: Annotated[AsyncSession, Depends(get_db)],
+):
+    ip_address = get_client_ip(request)
+    # Same rate-limit rule/rationale as password login: cap brute-force code
+    # guessing per IP+identifier regardless of whether the account is registered.
+    await rate_limiter.check_and_increment(LOGIN_RATE_LIMIT, ip_address, payload.identifier)
+
+    user, _channel = await resolve_login_identifier(user_repository, payload.identifier)
+    if not user or not user.is_active:
+        logger.warning("auth event=otp_login_failed reason=invalid_or_expired_code")
+        raise UnauthorizedException("Invalid or expired code")
+
+    is_valid = await otp_service.verify(user.id, "login", payload.code)
+    # Commit here regardless of outcome so a failed attempt's counter
+    # (otp_service.verify increments it on a wrong code) survives — the
+    # exception path below triggers a session rollback otherwise, which
+    # would silently undo attempt tracking and defeat the max-attempts cap.
+    await session.commit()
+    if not is_valid:
+        logger.warning("auth event=otp_login_failed reason=invalid_or_expired_code")
+        raise UnauthorizedException("Invalid or expired code")
+
+    response = await auth_service.issue_session(
+        user, device_info=request.headers.get("user-agent"), ip_address=ip_address,
+    )
+    await session.commit()
+    return response
 
 
 @router.get("/me", response_model=UserResponse)

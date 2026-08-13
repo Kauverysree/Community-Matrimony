@@ -7,10 +7,12 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.v1.router import api_router
+from app.core.admin import register_admin
 from app.core.config import settings, validate_production_secrets
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.redis import redis_client
+from app.db.seed import seed
 from app.db.session import engine
 
 configure_logging()
@@ -23,6 +25,8 @@ async def lifespan(app: FastAPI):
     # known-bad JWT secret (see app/core/config.py::validate_production_secrets).
     validate_production_secrets()
     logger.info("%s starting up on port %s", settings.service_name, settings.port)
+    await seed()
+    logger.info("%s seeded default RBAC roles and permissions", settings.service_name)
     yield
     logger.info("%s shutting down", settings.service_name)
     # Graceful shutdown: close the DB engine's connection pool and the Redis
@@ -59,6 +63,19 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 register_exception_handlers(app)
 app.include_router(api_router)
+# Django-admin-equivalent DB console at /admin, gated on the requesting user
+# holding the "admin" or "super_admin" role (see app/core/admin.py) — not
+# exposed via API docs/router.
+register_admin(app)
+# NOTE: register_service_admins(app) (see app/core/admin_services.py) is
+# DISABLED — sqladmin hardcodes its Starlette mount route name to the
+# literal string "admin" for every Admin instance, so multiple Admin
+# instances in one process collide on that name: every extra console's
+# templates (static assets, login/logout, menu links) resolve via
+# url_for('admin:...'), which Starlette always matches to whichever "admin"-
+# named mount was registered FIRST (this one), not the one actually serving
+# the request. Each other service should mount its own sqladmin console on
+# its own port instead (see docs in admin_services.py for the full writeup).
 
 
 @app.get("/health", tags=["Health"])

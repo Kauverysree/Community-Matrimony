@@ -31,7 +31,7 @@ copy .env.example .env       # then edit DATABASE_URL / JWT_SECRET_KEY
 Create the database (Postgres must be running):
 
 ```sql
-CREATE DATABASE auth_service_db;
+CREATE DATABASE "CommunityMatrimony2026";
 ```
 
 Run migrations:

@@ -27,6 +27,10 @@ class UserRepository:
         result = await self.session.execute(select(User).where(User.phone == phone))
         return result.scalar_one_or_none()
 
+    async def get_by_username(self, username: str) -> User | None:
+        result = await self.session.execute(select(User).where(User.username == username))
+        return result.scalar_one_or_none()
+
     async def get_all(self) -> list[User]:
         result = await self.session.execute(select(User).order_by(User.created_at.desc()))
         return list(result.scalars().all())
@@ -34,3 +38,7 @@ class UserRepository:
     async def update(self, user: User) -> User:
         await self.session.flush()
         return user
+
+    async def delete(self, user: User) -> None:
+        await self.session.delete(user)
+        await self.session.flush()

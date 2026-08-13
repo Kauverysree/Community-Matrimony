@@ -25,6 +25,14 @@ class UserService:
         await self.user_repository.update(user)
         return user
 
+    async def delete(self, user_id: uuid.UUID) -> None:
+        user = await self.get_by_id(user_id)
+        # Dependent rows (user_roles, refresh_tokens, otp, password_reset)
+        # cascade at the DB level (ondelete="CASCADE", see 0001_initial);
+        # profiles.created_by/updated_by use ondelete="SET NULL" so a
+        # profile a deleted admin authored is preserved, not removed.
+        await self.user_repository.delete(user)
+
     async def change_password(self, user_id: uuid.UUID, current_password: str, new_password: str) -> None:
         user = await self.get_by_id(user_id)
         if not verify_password(current_password, user.hashed_password):

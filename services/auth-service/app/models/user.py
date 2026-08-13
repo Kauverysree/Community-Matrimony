@@ -15,6 +15,22 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     is_email_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_phone_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
+    # Scope assigned by a super admin when creating a community/location-scoped
+    # admin account (see AuthService.create_scoped_admin). Null for every other
+    # user — regular users and unscoped admins are unaffected.
+    community: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    district: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    place: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    # Profile fields collected on the Community Admin creation form (see
+    # AuthService.create_scoped_admin). Also null for every other user.
+    full_name: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    username: Mapped[str | None] = mapped_column(String(50), unique=True, index=True, nullable=True)
+    religion: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    sub_community: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    office_code: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    office_name: Mapped[str | None] = mapped_column(String(150), nullable=True)
+
     user_roles: Mapped[list["UserRole"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", lazy="selectin"
     )

@@ -5,8 +5,14 @@ from app.schemas.user import UserResponse
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    # Deliberately `str`, not `EmailStr`/min-length-8: this validates a login
+    # attempt against whatever is already stored, not a new credential being
+    # created. A handful of legacy/dev-seeded accounts (email="admin",
+    # password="admin") predate those policies being added to the register/
+    # create-admin paths — policy enforcement belongs on those write paths,
+    # not here. See UserResponse.email for the same reasoning on the read side.
+    email: str = Field(min_length=1, max_length=255)
+    password: str = Field(min_length=1, max_length=128)
 
 
 class LoginResponse(BaseModel):
@@ -37,6 +43,17 @@ class OTPVerifyRequest(BaseModel):
     user_id: str
     code: str = Field(min_length=4, max_length=8)
     purpose: str = Field(pattern="^(email_verification|phone_verification|login)$")
+
+
+class LoginOtpRequestRequest(BaseModel):
+    # Email or phone number — resolved to a channel/lookup at the route level
+    # (see resolve_login_identifier in app/api/v1/auth.py).
+    identifier: str = Field(min_length=1, max_length=254)
+
+
+class LoginOtpVerifyRequest(BaseModel):
+    identifier: str = Field(min_length=1, max_length=254)
+    code: str = Field(min_length=4, max_length=8)
 
 
 class MessageResponse(BaseModel):

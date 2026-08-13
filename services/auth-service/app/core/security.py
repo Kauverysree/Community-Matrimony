@@ -39,12 +39,31 @@ def _create_token(subject: str, token_type: TokenType, expires_delta: timedelta,
     return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
 
-def create_access_token(user_id: str, roles: list[str], permissions: list[str]) -> str:
+def create_access_token(
+    user_id: str,
+    roles: list[str],
+    permissions: list[str],
+    community: str | None = None,
+    district: str | None = None,
+    place: str | None = None,
+    office_code: str | None = None,
+) -> str:
+    # community/district/place/office_code are embedded so downstream
+    # microservices (bride-service, groom-service, etc.) can apply scope
+    # filtering — and, for office_code, generate office-prefixed profile
+    # codes — from the token alone, without calling back into auth-service.
     return _create_token(
         subject=user_id,
         token_type=TokenType.ACCESS,
         expires_delta=timedelta(minutes=settings.access_token_expire_minutes),
-        extra_claims={"roles": roles, "permissions": permissions},
+        extra_claims={
+            "roles": roles,
+            "permissions": permissions,
+            "community": community,
+            "district": district,
+            "place": place,
+            "office_code": office_code,
+        },
     )
 
 

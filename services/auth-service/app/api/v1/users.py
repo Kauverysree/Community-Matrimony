@@ -66,3 +66,19 @@ async def set_user_active(
     await session.commit()
     await invalidate(redis_client, USERS_LIST_CACHE_KEY)
     return RBACService.to_user_response(user)
+
+
+@router.delete(
+    "/{user_id}",
+    status_code=204,
+    dependencies=[Depends(require_permission("users:manage"))],
+)
+async def delete_user(
+    user_id: uuid.UUID,
+    user_service: Annotated[UserService, Depends(get_user_service)],
+    redis_client: Annotated[Redis, Depends(get_redis)],
+    session: Annotated[AsyncSession, Depends(get_db)],
+):
+    await user_service.delete(user_id)
+    await session.commit()
+    await invalidate(redis_client, USERS_LIST_CACHE_KEY)

@@ -15,7 +15,39 @@ class Settings(BaseSettings):
     debug: bool = False
     port: int = 8001
 
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/auth_service_db"
+    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/CommunityMatrimony2026"
+
+    # Read-only-console connections to every other microservice's own
+    # database (see app/core/admin_services.py) — this service never writes
+    # application data through these, only sqladmin's DB viewer/editor uses
+    # them. Defaults match docker/docker-compose.yml's service hostnames;
+    # override via .env for local (non-docker) development.
+    bride_database_url: str = "postgresql+asyncpg://postgres:postgres@bride_db:5432/bride_db"
+    groom_database_url: str = "postgresql+asyncpg://postgres:postgres@groom_db:5432/groom_db"
+    approval_database_url: str = "postgresql+asyncpg://postgres:postgres@approval_db:5432/approval_db"
+    documents_database_url: str = "postgresql+asyncpg://postgres:postgres@documents_db:5432/documents_db"
+    horoscope_database_url: str = "postgresql+asyncpg://postgres:postgres@horoscope_db:5432/horoscope_db"
+    master_database_url: str = "postgresql+asyncpg://postgres:postgres@master_db:5432/master_db"
+    success_database_url: str = "postgresql+asyncpg://postgres:postgres@success_db:5432/success_db"
+    reports_database_url: str = "postgresql+asyncpg://postgres:postgres@reports_db:5432/reports_db"
+    notif_database_url: str = "postgresql+asyncpg://postgres:postgres@notif_db:5432/notif_db"
+    cms_database_url: str = "postgresql+asyncpg://postgres:postgres@cms_db:5432/cms_db"
+    ads_database_url: str = "postgresql+asyncpg://postgres:postgres@ads_db:5432/ads_db"
+    settings_database_url: str = "postgresql+asyncpg://postgres:postgres@settings_db:5432/settings_db"
+    community_database_url: str = "postgresql+asyncpg://postgres:postgres@community_db:5432/community_db"
+    roles_database_url: str = "postgresql+asyncpg://postgres:postgres@roles_db:5432/roles_db"
+    audit_database_url: str = "postgresql+asyncpg://postgres:postgres@audit_db:5432/audit_db"
+    support_database_url: str = "postgresql+asyncpg://postgres:postgres@support_db:5432/support_db"
+    revenue_database_url: str = "postgresql+asyncpg://postgres:postgres@revenue_db:5432/revenue_db"
+
+    # HTTP base URLs of the Bride/Groom Services — profiles created through
+    # this service's /api/v1/profiles are forwarded there so each service's
+    # own database (the actual source of truth for bride/groom profiles,
+    # including ones still pending_approval) stays in sync. Defaults are for
+    # local (non-docker) dev; docker-compose.yml overrides these to the
+    # in-network service hostnames.
+    bride_service_url: str = "http://localhost:8002"
+    groom_service_url: str = "http://localhost:8003"
 
     redis_url: str = "redis://localhost:6379/1"
 
