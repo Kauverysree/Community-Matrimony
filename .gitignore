@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Backup copies of .env files (they contain real values)
+env.*.txt
+*.env.txt

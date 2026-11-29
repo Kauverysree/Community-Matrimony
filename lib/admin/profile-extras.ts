@@ -87,7 +87,15 @@ export function buildProfileExtras(profile: Profile): ProfileExtras {
       {
         label: "Selfie Verification",
         description: "Live selfie captured via the inbuilt camera (selfie cam only, no gallery upload).",
-        status: profile.verification === "verified" ? "approved" : seed % 3 === 0 ? "rejected" : "pending",
+        // Real API-backed profiles carry selfieVerified/selfiePhoto (see
+        // toUiProfile in lib/api/profiles.ts) - use that instead of the
+        // pseudo-random placeholder once it's present.
+        status:
+          profile.selfieVerified !== undefined
+            ? profile.selfieVerified
+              ? "approved"
+              : "pending"
+            : profile.verification === "verified" ? "approved" : seed % 3 === 0 ? "rejected" : "pending",
       },
       {
         label: "Document Verification",

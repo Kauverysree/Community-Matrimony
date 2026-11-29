@@ -5,11 +5,11 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Bell, Crown, Settings } from "lucide-react";
 
-import heroBg from "@/app/assets/8.png";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { ComingSoon } from "./ComingSoon";
+import heroBg from "@/app/assets/20.jpg";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -41,7 +41,7 @@ export function DashboardHero({
           sizes="(max-width: 1024px) 100vw, 1000px"
           quality={95}
           priority
-          className="object-cover object-[center_70%]"
+          className="object-cover object-[center_25%]"
         />
 
         {/* Gradient scrim so the profile info sits directly on the photo */}

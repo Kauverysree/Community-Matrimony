@@ -1,18 +1,17 @@
 import type { LucideIcon } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
-
+/** Compact stat tile for inner pages; same language as the dashboard tiles. */
 export function StatTile({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string | number }) {
   return (
-    <Card className="flex items-center gap-3 border-wed-rose/30 p-4">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-wed-blush text-wed-flamingo">
-        <Icon className="h-5 w-5" />
+    <div className="member-card flex items-center gap-3.5 p-4">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wed-blush text-wed-fuchsia">
+        <Icon className="h-5 w-5" strokeWidth={1.6} />
       </span>
       <div className="min-w-0">
-        <p className="truncate text-lg font-semibold text-wed-mulberry">{value}</p>
-        <p className="truncate text-xs text-zinc-500">{label}</p>
+        <p className="truncate font-heading text-[22px] leading-none text-member-ink">{value}</p>
+        <p className="mt-1.5 truncate text-xs text-member-muted">{label}</p>
       </div>
-    </Card>
+    </div>
   );
 }
 

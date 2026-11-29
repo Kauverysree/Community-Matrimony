@@ -1,4 +1,4 @@
-export const CHART_COLORS = ["#c2707a", "#c9a15e", "#d99a9a", "#8a6a67", "#e0b3a4", "#a8858a", "#e3c896"];
+export const CHART_COLORS = ["#c92f73", "#d85f82", "#8a295e", "#e7a9b2", "#a52a62", "#d97d98", "#6b214d"];
 
 export const CHART_GRID = "var(--admin-border)";
-export const CHART_TEXT = "#a8908d";
+export const CHART_TEXT = "#8a295e";

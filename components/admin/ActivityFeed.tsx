@@ -1,43 +1,52 @@
-import { UserPlus, CreditCard, CheckCircle2, ShieldAlert, Crown } from "lucide-react";
+import { UserPlus, Pencil, Trash2 } from "lucide-react";
 
-import { RECENT_ACTIVITIES, type ActivityItem } from "@/lib/admin/dummy-data";
-import { Avatar } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
+import type { AuditLogEntry } from "@/lib/api/audit-logs";
+import { cn, formatRelativeTime } from "@/lib/utils";
 
-const ICONS: Record<ActivityItem["type"], typeof UserPlus> = {
-  registration: UserPlus,
-  payment: CreditCard,
-  approval: CheckCircle2,
-  verification: ShieldAlert,
-  premium: Crown,
+const ICONS: Record<string, typeof UserPlus> = {
+  create: UserPlus,
+  update: Pencil,
+  delete: Trash2,
 };
 
-const TONES: Record<ActivityItem["type"], string> = {
-  registration: "bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400",
-  payment: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400",
-  approval: "bg-admin-gold/15 text-admin-gold",
-  verification: "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
-  premium: "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400",
+const TONES: Record<string, string> = {
+  create: "bg-pink-50 text-pink-600 dark:bg-pink-500/10 dark:text-pink-400",
+  update: "bg-pink-100 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300",
+  delete: "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400",
 };
 
-export function ActivityFeed() {
+const TITLES: Record<string, string> = {
+  create: "Record Created",
+  update: "Record Updated",
+  delete: "Record Deleted",
+};
+
+function describe(entry: AuditLogEntry): string {
+  const table = entry.target_table.replace(/_/g, " ");
+  return `${entry.action === "create" ? "Created" : entry.action === "delete" ? "Deleted" : "Updated"} ${table} #${entry.target_id.slice(0, 8)}`;
+}
+
+export function ActivityFeed({ items }: { items: AuditLogEntry[] }) {
+  if (items.length === 0) {
+    return <p className="py-6 text-center text-sm text-zinc-500 dark:text-zinc-400">No activity recorded yet.</p>;
+  }
+
   return (
     <ul className="flex flex-col">
-      {RECENT_ACTIVITIES.map((activity, i) => {
-        const Icon = ICONS[activity.type];
+      {items.map((entry, i) => {
+        const Icon = ICONS[entry.action] ?? Pencil;
         return (
-          <li key={activity.id} className={cn("flex gap-3 py-3", i !== RECENT_ACTIVITIES.length - 1 && "border-b border-admin-border")}>
-            <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", TONES[activity.type])}>
+          <li key={entry.id} className={cn("flex gap-3 py-3", i !== items.length - 1 && "border-b border-admin-border")}>
+            <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", TONES[entry.action] ?? TONES.update)}>
               <Icon className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <Avatar src={activity.avatar} alt={activity.title} size={20} />
-                <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-100">{activity.title}</p>
-              </div>
-              <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">{activity.description}</p>
+              <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-100">
+                {TITLES[entry.action] ?? "Record Changed"}
+              </p>
+              <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">{describe(entry)}</p>
             </div>
-            <span className="shrink-0 whitespace-nowrap text-xs text-zinc-400">{activity.time}</span>
+            <span className="shrink-0 whitespace-nowrap text-xs text-zinc-400">{formatRelativeTime(entry.created_at)}</span>
           </li>
         );
       })}

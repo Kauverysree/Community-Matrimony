@@ -4,7 +4,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { Search, Eye, Download, CheckCircle2, XCircle, FileText } from "lucide-react";
 
-import { DOCUMENTS_QUEUE } from "@/lib/admin/documents-data";
+import type { DocumentQueueItem } from "@/lib/admin/documents-data";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,11 +15,16 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
+// No Document table/API exists yet in the backend (see services/auth-service -
+// only User, Role, Permission, Profile, and audit tables are real). This page
+// keeps its UI shell but starts empty rather than showing fabricated rows.
+const DOCUMENTS_QUEUE: DocumentQueueItem[] = [];
+
 export default function DocumentsPage() {
   const [tab, setTab] = React.useState<"pending" | "approved" | "rejected">("pending");
   const [search, setSearch] = React.useState("");
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
-  const [preview, setPreview] = React.useState<(typeof DOCUMENTS_QUEUE)[number] | null>(null);
+  const [preview, setPreview] = React.useState<DocumentQueueItem | null>(null);
 
   const filtered = DOCUMENTS_QUEUE.filter(
     (d) => d.status === tab && `${d.profileName} ${d.profileId} ${d.documentName}`.toLowerCase().includes(search.toLowerCase()),
@@ -126,7 +131,7 @@ export default function DocumentsPage() {
                             <button className="rounded-md p-1.5 text-zinc-400 hover:bg-admin-surface-2 hover:text-admin-primary" title="Download">
                               <Download className="h-4 w-4" />
                             </button>
-                            <button onClick={() => toast.success(`Approved ${doc.documentName} for ${doc.profileName}`)} className="rounded-md p-1.5 text-zinc-400 hover:bg-emerald-50 hover:text-emerald-600" title="Approve">
+                            <button onClick={() => toast.success(`Approved ${doc.documentName} for ${doc.profileName}`)} className="rounded-md p-1.5 text-zinc-400 hover:bg-pink-50 hover:text-pink-600" title="Approve">
                               <CheckCircle2 className="h-4 w-4" />
                             </button>
                             <button onClick={() => toast.error(`Rejected ${doc.documentName} for ${doc.profileName}`)} className="rounded-md p-1.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-600" title="Reject">

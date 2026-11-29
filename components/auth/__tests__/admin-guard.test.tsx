@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 
 import { AdminGuard } from "@/components/auth/admin-guard";
+import { getAdminRoleLabel } from "@/lib/admin/role-labels";
 import { useAuthStore, type AuthUser } from "@/lib/stores/auth-store";
 import { useUIStore } from "@/lib/stores/ui-store";
 
@@ -48,7 +49,8 @@ describe("AdminGuard", () => {
 
     expect(screen.queryByText("Admin content")).not.toBeInTheDocument();
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
-    expect(useUIStore.getState().isLoginModalOpen).toBe(true);
+    // The landing page is the sign-in screen; the guard must not pop the modal.
+    expect(useUIStore.getState().isLoginModalOpen).toBe(false);
   });
 
   it("blocks an authenticated non-admin and redirects to /dashboard", async () => {
@@ -75,5 +77,11 @@ describe("AdminGuard", () => {
 
     expect(screen.getByText("Admin content")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("labels a super admin account as Super Admin and plain admin as Admin", () => {
+    expect(getAdminRoleLabel(["super_admin"])).toBe("Super Admin");
+    expect(getAdminRoleLabel(["admin"])).toBe("Admin");
+    expect(getAdminRoleLabel([])).toBe("Admin");
   });
 });

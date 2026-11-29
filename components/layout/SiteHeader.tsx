@@ -14,7 +14,7 @@ interface SiteHeaderProps {
    * "pink" is a white header with a heart logo and pink accents, for a light hero.
    */
   variant?: "light" | "transparent" | "pink";
-  /** Shorter bar with the tagline hidden — for fitting a hero in one screen. */
+  /** Shorter bar with the tagline hidden - for fitting a hero in one screen. */
   dense?: boolean;
 }
 

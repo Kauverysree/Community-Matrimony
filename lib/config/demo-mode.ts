@@ -3,7 +3,7 @@
 // app/bootstrap-admin/page.tsx, lib/api/auth.ts#registerAdminBypass), the
 // hardcoded admin/bride credential shortcuts in LoginModal, and the
 // AdminGuard preview bypass. Defaults to disabled (false) whenever the
-// variable is unset or not exactly "true" — these code paths are inert in
+// variable is unset or not exactly "true" - these code paths are inert in
 // any environment (including local dev) unless explicitly opted into.
 //
 // This is a NEXT_PUBLIC_ variable, so its value is inlined at build time;

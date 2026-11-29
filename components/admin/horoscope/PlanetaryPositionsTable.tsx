@@ -39,40 +39,40 @@ interface PlanetaryPositionsTableProps {
 
 export function PlanetaryPositionsTable({ value, onChange }: PlanetaryPositionsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[#e8d7bd]">
+    <div className="overflow-x-auto rounded-2xl border border-[#f0c9ce]">
       <table className="w-full min-w-[560px] border-collapse font-[family-name:var(--font-display)] text-sm print:text-xs">
         <thead>
-          <tr className="bg-[#fbf3df] text-[#8a6a56]">
-            <th className="border-b border-[#e8d7bd] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+          <tr className="bg-[#fdf2f4] text-[#a8767d]">
+            <th className="border-b border-[#f0c9ce] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
               Graha
             </th>
-            <th className="border-b border-[#e8d7bd] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+            <th className="border-b border-[#f0c9ce] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
               Rasi (Sign)
             </th>
-            <th className="border-b border-[#e8d7bd] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+            <th className="border-b border-[#f0c9ce] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
               Degree
             </th>
-            <th className="border-b border-[#e8d7bd] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+            <th className="border-b border-[#f0c9ce] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
               Nakshatra
             </th>
-            <th className="border-b border-[#e8d7bd] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+            <th className="border-b border-[#f0c9ce] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
               Pada
             </th>
-            <th className="border-b border-[#e8d7bd] px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide">
+            <th className="border-b border-[#f0c9ce] px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide">
               Retrograde
             </th>
           </tr>
         </thead>
         <tbody>
           {GRAHAS.map((graha) => (
-            <tr key={graha} className="border-b border-[#e8d7bd] last:border-0">
-              <td className="px-3 py-1.5 font-semibold text-[#5c4433]">{graha}</td>
+            <tr key={graha} className="border-b border-[#f0c9ce] last:border-0">
+              <td className="px-3 py-1.5 font-semibold text-[#6b2f38]">{graha}</td>
               <td className="px-1 py-1">
                 <input
                   value={value[graha].sign}
                   onChange={(e) => onChange(graha, "sign", e.target.value)}
                   placeholder="e.g. Simha"
-                  className="w-full bg-transparent px-2 py-1 text-[#5c4433] outline-none placeholder:text-[#c9a15e]/50"
+                  className="w-full bg-transparent px-2 py-1 text-[#6b2f38] outline-none placeholder:text-[#a85862]/50"
                 />
               </td>
               <td className="px-1 py-1">
@@ -80,7 +80,7 @@ export function PlanetaryPositionsTable({ value, onChange }: PlanetaryPositionsT
                   value={value[graha].degree}
                   onChange={(e) => onChange(graha, "degree", e.target.value)}
                   placeholder="12°34'"
-                  className="w-full bg-transparent px-2 py-1 text-[#5c4433] outline-none placeholder:text-[#c9a15e]/50"
+                  className="w-full bg-transparent px-2 py-1 text-[#6b2f38] outline-none placeholder:text-[#a85862]/50"
                 />
               </td>
               <td className="px-1 py-1">
@@ -88,7 +88,7 @@ export function PlanetaryPositionsTable({ value, onChange }: PlanetaryPositionsT
                   value={value[graha].nakshatra}
                   onChange={(e) => onChange(graha, "nakshatra", e.target.value)}
                   placeholder="e.g. Rohini"
-                  className="w-full bg-transparent px-2 py-1 text-[#5c4433] outline-none placeholder:text-[#c9a15e]/50"
+                  className="w-full bg-transparent px-2 py-1 text-[#6b2f38] outline-none placeholder:text-[#a85862]/50"
                 />
               </td>
               <td className="px-1 py-1">
@@ -96,7 +96,7 @@ export function PlanetaryPositionsTable({ value, onChange }: PlanetaryPositionsT
                   value={value[graha].pada}
                   onChange={(e) => onChange(graha, "pada", e.target.value)}
                   placeholder="1-4"
-                  className="w-14 bg-transparent px-2 py-1 text-[#5c4433] outline-none placeholder:text-[#c9a15e]/50"
+                  className="w-14 bg-transparent px-2 py-1 text-[#6b2f38] outline-none placeholder:text-[#a85862]/50"
                 />
               </td>
               <td className="px-1 py-1 text-center">

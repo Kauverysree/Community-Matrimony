@@ -21,11 +21,9 @@ interface Story {
   groomImg: string;
 }
 
-const STORIES: Story[] = [
-  { id: "1", brideName: "Ananya", groomName: "Karthik", weddingDate: "2026-02-14", story: "We found each other through Community Matrimony and instantly connected over shared values. Grateful for this platform!", status: "published", brideImg: "https://i.pravatar.cc/150?img=5", groomImg: "https://i.pravatar.cc/150?img=12" },
-  { id: "2", brideName: "Divya", groomName: "Vijay", weddingDate: "2025-12-01", story: "Our families connected quickly and we knew it was meant to be. Thank you for helping us find true love.", status: "published", brideImg: "https://i.pravatar.cc/150?img=25", groomImg: "https://i.pravatar.cc/150?img=33" },
-  { id: "3", brideName: "Sneha", groomName: "Prakash", weddingDate: "2026-06-20", story: "A wonderful journey from strangers to soulmates, all thanks to the detailed profile matching.", status: "draft", brideImg: "https://i.pravatar.cc/150?img=44", groomImg: "https://i.pravatar.cc/150?img=51" },
-];
+// No SuccessStory table/API exists yet in the backend. This page keeps its
+// UI shell but starts empty rather than showing fabricated couples.
+const STORIES: Story[] = [];
 
 export default function SuccessStoriesPage() {
   const [stories, setStories] = React.useState(STORIES);
@@ -42,6 +40,8 @@ export default function SuccessStoriesPage() {
           <Plus className="h-4 w-4" /> Add Story
         </Button>
       </div>
+
+      {stories.length === 0 && <p className="py-16 text-center text-sm text-zinc-400">No records found.</p>}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {stories.map((s) => (

@@ -10,30 +10,53 @@ interface UploadedFile {
   name: string;
   url: string;
   isImage: boolean;
+  file?: File;
 }
 
+function toPreview(f: File): UploadedFile {
+  return { name: f.name, url: URL.createObjectURL(f), isImage: f.type.startsWith("image/"), file: f };
+}
+
+/**
+ * File picker with drag & drop and local previews. When `onFilesChange` is
+ * given the parent receives the real File objects (e.g. the profile wizard
+ * uploads them to S3 after the profile is created); `initialFiles` restores
+ * previews when the field remounts (wizard step navigation).
+ */
 export function FileUploadField({
   label,
   required,
   accept = "image/*,.pdf",
   multiple = false,
+  hint,
+  initialFiles,
+  onFilesChange,
 }: {
   label: string;
   required?: boolean;
   accept?: string;
   multiple?: boolean;
+  hint?: string;
+  initialFiles?: File[];
+  onFilesChange?: (files: File[]) => void;
 }) {
-  const [files, setFiles] = React.useState<UploadedFile[]>([]);
+  const [files, setFiles] = React.useState<UploadedFile[]>(() => (initialFiles ?? []).map(toPreview));
   const [progress, setProgress] = React.useState<number | null>(null);
   const [dragOver, setDragOver] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
+  const commit = (next: UploadedFile[]) => {
+    setFiles(next);
+    onFilesChange?.(next.map((f) => f.file).filter((f): f is File => !!f));
+  };
+
   const simulateUpload = (fileList: FileList) => {
-    const incoming = Array.from(fileList).map((f) => ({
-      name: f.name,
-      url: URL.createObjectURL(f),
-      isImage: f.type.startsWith("image/"),
-    }));
+    const incoming = Array.from(fileList).map(toPreview);
+    if (onFilesChange) {
+      // Real upload happens later (parent-controlled) - just select.
+      commit(multiple ? [...files, ...incoming] : incoming);
+      return;
+    }
     setProgress(0);
     const timer = setInterval(() => {
       setProgress((p) => {
@@ -54,7 +77,7 @@ export function FileUploadField({
     if (e.dataTransfer.files.length) simulateUpload(e.dataTransfer.files);
   };
 
-  const removeFile = (name: string) => setFiles((prev) => prev.filter((f) => f.name !== name));
+  const removeFile = (name: string) => commit(files.filter((f) => f.name !== name));
 
   return (
     <div className="flex flex-col gap-2">
@@ -131,7 +154,7 @@ export function FileUploadField({
 
       {files.length === 0 && progress === null && (
         <p className="flex items-center gap-1 text-[11px] text-zinc-400">
-          <ImageIcon className="h-3 w-3" /> No file uploaded yet
+          <ImageIcon className="h-3 w-3" /> {hint ?? "No file uploaded yet"}
         </p>
       )}
     </div>

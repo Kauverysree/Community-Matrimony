@@ -25,12 +25,12 @@ export function HeroRegisterCard({ photo }: HeroRegisterCardProps) {
     formState: { errors, isSubmitting },
   } = useForm<QuickInterestFormValues>({ resolver: zodResolver(quickInterestSchema) });
 
-  // This card only captures a lead — Auth Service owns credentials (email +
+  // This card only captures a lead - Auth Service owns credentials (email +
   // password) and doesn't store name/phone/relationship yet, so we forward
   // these as prefill hints to the full /register form rather than persisting
   // them here.
   function onSubmit(values: QuickInterestFormValues) {
-    // "Admin" isn't a family relationship like the rest of the options — it's
+    // "Admin" isn't a family relationship like the rest of the options - it's
     // an entry point into the admin panel. TEMPORARY: AdminGuard is bypassed
     // right now for UI preview, so this goes straight to /admin with no
     // login step at all; restore the /bootstrap-admin detour once that

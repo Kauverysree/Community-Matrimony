@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -24,6 +25,8 @@ import {
 
 import type { Profile } from "@/lib/admin/dummy-data";
 import { buildProfileExtras } from "@/lib/admin/profile-extras";
+import { verifySelfie } from "@/lib/api/profiles";
+import { extractApiErrorMessage } from "@/lib/api/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -41,11 +44,26 @@ const VERIFICATION_ICONS: Record<string, typeof ShieldCheck> = {
 };
 
 export function ProfileDetailView({ profile }: { profile: Profile }) {
-  const extras = buildProfileExtras(profile);
+  const [selfieVerified, setSelfieVerified] = React.useState(profile.selfieVerified ?? false);
+  const [verifyingSelfie, setVerifyingSelfie] = React.useState(false);
+  const extras = buildProfileExtras({ ...profile, selfieVerified });
   const basePath = profile.gender === "bride" ? "/admin/brides" : "/admin/grooms";
   const label = profile.gender === "bride" ? "Bride Management" : "Groom Management";
 
-  const notify = (action: string) => toast.success(`${action} — ${profile.name}`);
+  const notify = (action: string) => toast.success(`${action} - ${profile.name}`);
+
+  const handleVerifySelfie = async () => {
+    setVerifyingSelfie(true);
+    try {
+      await verifySelfie(profile.id);
+      setSelfieVerified(true);
+      toast.success(`Selfie Verification approved - ${profile.name}`);
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, "Could not verify this selfie"));
+    } finally {
+      setVerifyingSelfie(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -58,7 +76,7 @@ export function ProfileDetailView({ profile }: { profile: Profile }) {
             <span className="relative">
               <Avatar src={profile.photo} alt={profile.name} size={112} className="border-4 border-admin-surface shadow-lg" />
               <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-admin-surface shadow">
-                <ShieldCheck className={profile.verification === "verified" ? "h-4 w-4 text-emerald-500" : "h-4 w-4 text-amber-500"} />
+                <ShieldCheck className={profile.verification === "verified" ? "h-4 w-4 text-pink-500" : "h-4 w-4 text-rose-500"} />
               </span>
             </span>
             <div className="text-center sm:text-left">
@@ -188,10 +206,16 @@ export function ProfileDetailView({ profile }: { profile: Profile }) {
             <CardContent className="flex flex-col gap-3 p-6">
               {extras.verifications.map((item) => {
                 const Icon = VERIFICATION_ICONS[item.label] ?? ShieldCheck;
+                const isSelfie = item.label === "Selfie Verification";
                 return (
                   <div key={item.label} className="flex items-start justify-between gap-4 rounded-lg border border-admin-border p-3">
                     <div className="flex items-start gap-3">
-                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-admin-primary" />
+                      {isSelfie && profile.selfiePhoto ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={profile.selfiePhoto} alt="Captured selfie" className="mt-0.5 h-10 w-10 shrink-0 rounded-md object-cover" />
+                      ) : (
+                        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-admin-primary" />
+                      )}
                       <div>
                         <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100">{item.label}</p>
                         <p className="text-xs text-zinc-400">{item.description}</p>
@@ -201,11 +225,16 @@ export function ProfileDetailView({ profile }: { profile: Profile }) {
                       <Badge variant={item.status === "approved" ? "success" : item.status === "rejected" ? "danger" : "warning"}>
                         {item.status}
                       </Badge>
-                      {item.status !== "approved" && (
-                        <Button size="sm" variant="outline" onClick={() => notify(`${item.label} marked as verified`)}>
-                          Verify
-                        </Button>
-                      )}
+                      {item.status !== "approved" &&
+                        (isSelfie ? (
+                          <Button size="sm" variant="outline" onClick={handleVerifySelfie} disabled={verifyingSelfie || !profile.selfiePhoto}>
+                            {verifyingSelfie ? "Verifying…" : "Verify"}
+                          </Button>
+                        ) : (
+                          <Button size="sm" variant="outline" onClick={() => notify(`${item.label} marked as verified`)}>
+                            Verify
+                          </Button>
+                        ))}
                     </div>
                   </div>
                 );
@@ -341,7 +370,7 @@ export function ProfileDetailView({ profile }: { profile: Profile }) {
               {extras.adminNotes.map((note, i) => (
                 <div key={i} className="rounded-lg border border-admin-border p-3">
                   <p className="text-sm text-zinc-700 dark:text-zinc-200">{note.note}</p>
-                  <p className="mt-1 text-xs text-zinc-400">— {note.author}, {note.date}</p>
+                  <p className="mt-1 text-xs text-zinc-400">- {note.author}, {note.date}</p>
                 </div>
               ))}
               <textarea

@@ -1,124 +1,205 @@
 "use client";
 
-import { Check, Lock, Settings, User } from "lucide-react";
+import * as React from "react";
+import { Loader2, ShieldAlert } from "lucide-react";
 
-import { ModuleHeader } from "@/components/dashboard/shared/ModuleHeader";
-import { StatTile, StatTileRow } from "@/components/dashboard/shared/StatTile";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Switch } from "@/components/ui/switch";
-import { ComingSoon } from "@/components/dashboard/ComingSoon";
-import { PROFILE_SECTIONS } from "@/lib/demo/matrimony-mock";
+import { Button } from "@/components/ui/button";
+import { VerifyContactDialog } from "@/components/dashboard/profile/VerifyContactDialog";
+import { EditProfileDialog } from "@/components/dashboard/profile/EditProfileDialog";
+import { PhotoManagerDialog, selfieStatusLabel } from "@/components/dashboard/profile/PhotoManagerDialog";
+import { ProfileCompletenessCard, ProfileHero, VERIFICATION_ICONS, type VerificationItem } from "@/components/dashboard/profile/ProfileHero";
+import {
+  AboutMeCard,
+  EducationCareerCard,
+  FamilyDetailsCard,
+  PartnerPreferenceCard,
+  PersonalSnapshotCard,
+  ProfileActivityCard,
+  QuickActionsCard,
+  VerificationTiles,
+} from "@/components/dashboard/profile/ProfileCards";
+import { RecommendedMatchesCard } from "@/components/dashboard/profile/RecommendedMatchesCard";
+import type { ProfileSectionKey } from "@/components/dashboard/profile/profile-fields";
+import { getCurrentUser, type VerificationPurpose } from "@/lib/api/auth";
+import { extractApiErrorMessage } from "@/lib/api/client";
+import { getDashboardStats, type DashboardStats } from "@/lib/api/discovery";
+import { getMyProfile, type ApiProfile } from "@/lib/api/profiles";
+import { useAuthStore, type AuthUser } from "@/lib/stores/auth-store";
+import { selectUnreadTotal, useChatStore } from "@/lib/stores/chat-store";
 
-const SECTION_TABS = [
-  { value: "edit-profile", label: "Edit Profile", ids: ["basic"] },
-  { value: "preferences", label: "Partner Preferences", ids: ["preferences"] },
-  { value: "photos", label: "Manage Photos", ids: ["photos"] },
-  { value: "horoscope", label: "Horoscope", ids: ["horoscope"] },
-  { value: "education", label: "Education", ids: ["education"] },
-  { value: "career", label: "Career", ids: ["career"] },
-  { value: "family", label: "Family", ids: ["family"] },
-  { value: "lifestyle", label: "Lifestyle", ids: ["lifestyle"] },
-];
-
+/**
+ * The member's own profile. Every value on this page is read from the API:
+ * the profile itself (GET /profiles/me), the account's verification flags
+ * (GET /auth/me), activity counts (GET /profiles/me/dashboard-stats) and
+ * recommendations (GET /profiles/discovery/recommendations). A field the
+ * member has not filled shows "Not provided"; nothing is a sample value.
+ */
 export default function MyProfilePage() {
-  const complete = PROFILE_SECTIONS.filter((s) => s.complete).length;
-  const overall = Math.round(PROFILE_SECTIONS.reduce((sum, s) => sum + s.progress, 0) / PROFILE_SECTIONS.length);
+  const [profile, setProfile] = React.useState<ApiProfile | null>(null);
+  const [authUser, setAuthUser] = React.useState<AuthUser | null>(null);
+  const [stats, setStats] = React.useState<DashboardStats | null>(null);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
+  const [reloadToken, setReloadToken] = React.useState(0);
+  // The section stays set while the dialog closes, so its form does not
+  // switch under the closing animation.
+  const [editSection, setEditSection] = React.useState<ProfileSectionKey>("personal");
+  const [editOpen, setEditOpen] = React.useState(false);
+  const [photoDialogOpen, setPhotoDialogOpen] = React.useState(false);
+  const [verifyPurpose, setVerifyPurpose] = React.useState<VerificationPurpose | null>(null);
+  const setStoreProfile = useAuthStore((state) => state.setProfile);
+  const unreadMessages = useChatStore(selectUnreadTotal);
+
+  // Keep the shared auth-store copy (top bar avatar, dashboard cover) in step
+  // with every edit made here.
+  const applyProfile = React.useCallback(
+    (next: ApiProfile) => {
+      setProfile(next);
+      setStoreProfile(next);
+    },
+    [setStoreProfile],
+  );
+
+  const openEdit = React.useCallback((section: ProfileSectionKey) => {
+    setEditSection(section);
+    setEditOpen(true);
+  }, []);
+
+  const refreshAuthUser = React.useCallback(() => {
+    getCurrentUser().then(setAuthUser).catch(() => undefined);
+  }, []);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    Promise.all([getMyProfile(), getCurrentUser()])
+      .then(([p, u]) => {
+        if (cancelled) return;
+        setProfile(p);
+        setStoreProfile(p);
+        setAuthUser(u);
+        setLoadError(null);
+      })
+      .catch((error) => {
+        if (!cancelled) setLoadError(extractApiErrorMessage(error, "Could not load your profile"));
+      });
+    // Activity counts are secondary: if they fail the rows stay on "…".
+    getDashboardStats()
+      .then((s) => {
+        if (!cancelled) setStats(s);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken, setStoreProfile]);
+
+  if (loadError) {
+    return (
+      <div className="member-card flex flex-col items-center gap-3 p-10 text-center">
+        <ShieldAlert className="h-6 w-6 text-member-muted" />
+        <p className="text-sm text-member-muted">{loadError}</p>
+        <Button variant="outline" onClick={() => setReloadToken((n) => n + 1)}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-24">
+        <Loader2 className="h-5 w-5 animate-spin text-member-muted" />
+      </div>
+    );
+  }
+
+  const openPhoto = () => setPhotoDialogOpen(true);
+  const emailVerified = !!authUser?.is_email_verified;
+  const phoneVerified = !!authUser?.is_phone_verified;
+  const hasPhone = !!authUser?.phone;
+
+  const verifications: VerificationItem[] = [
+    {
+      key: "email",
+      label: "Email",
+      icon: VERIFICATION_ICONS.email,
+      verified: emailVerified,
+      status: emailVerified ? "Verified" : "Not verified",
+      action: authUser ? { label: "Verify now", onClick: () => setVerifyPurpose("email_verification") } : undefined,
+    },
+    {
+      key: "phone",
+      label: "Phone",
+      icon: VERIFICATION_ICONS.phone,
+      verified: phoneVerified,
+      status: phoneVerified ? "Verified" : hasPhone ? "Not verified" : "Not added",
+      action: !authUser
+        ? undefined
+        : hasPhone
+          ? { label: "Verify now", onClick: () => setVerifyPurpose("phone_verification") }
+          : { label: "Add number", onClick: () => openEdit("contact") },
+    },
+    {
+      key: "selfie",
+      label: "Selfie",
+      icon: VERIFICATION_ICONS.selfie,
+      verified: profile.is_selfie_verified,
+      status: selfieStatusLabel(profile),
+      action: { label: profile.selfie_url ? "View photo" : "Capture now", onClick: openPhoto },
+    },
+  ];
 
   return (
-    <>
-      <ModuleHeader icon={User} title="My Profile" description="Complete every section for maximum visibility and better matches." />
+    <div id="print-area" className="flex flex-col gap-3.5">
+      {/* Row 1: who I am + how complete the profile is */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <ProfileHero profile={profile} verifications={verifications} onEditProfile={() => openEdit("personal")} onEditPhoto={openPhoto} />
+        <ProfileCompletenessCard profile={profile} onOpenSection={openEdit} />
+      </div>
 
-      <StatTileRow>
-        <StatTile icon={Check} label="Sections Complete" value={`${complete} / ${PROFILE_SECTIONS.length}`} />
-        <StatTile icon={User} label="Overall Completion" value={`${overall}%`} />
-        <StatTile icon={Settings} label="Profile Status" value="Active" />
-        <StatTile icon={Lock} label="Visibility" value="All Members" />
-      </StatTileRow>
+      {/* Row 2: verification + shortcuts */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <VerificationTiles items={verifications} />
+        <QuickActionsCard profile={profile} onEditProfile={() => openEdit("personal")} />
+      </div>
 
-      <Card className="border-wed-rose/30">
-        <CardContent className="flex flex-col gap-2 p-5">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-medium text-wed-mulberry">Profile completion</span>
-            <span className="text-wed-flamingo">{overall}%</span>
-          </div>
-          <Progress value={overall} />
-        </CardContent>
-      </Card>
+      {/* Row 3 */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
+        <PersonalSnapshotCard profile={profile} onEdit={openEdit} />
+        <AboutMeCard profile={profile} onEdit={openEdit} />
+        <div className="lg:col-span-2 xl:col-span-1">
+          <ProfileActivityCard stats={stats} unreadMessages={unreadMessages} />
+        </div>
+      </div>
 
-      <Tabs defaultValue="edit-profile">
-        <TabsList className="flex-wrap">
-          {SECTION_TABS.map((t) => (
-            <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>
-          ))}
-          <TabsTrigger value="settings">Settings</TabsTrigger>
-          <TabsTrigger value="privacy">Privacy Settings</TabsTrigger>
-        </TabsList>
+      {/* Row 4 */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[87.5rem]:grid-cols-4">
+        <EducationCareerCard profile={profile} onEdit={openEdit} />
+        <FamilyDetailsCard profile={profile} onEdit={openEdit} />
+        <PartnerPreferenceCard profile={profile} onEdit={openEdit} />
+        <RecommendedMatchesCard />
+      </div>
 
-        {SECTION_TABS.map((t) => {
-          const section = PROFILE_SECTIONS.find((s) => t.ids.includes(s.id));
-          return (
-            <TabsContent key={t.value} value={t.value}>
-              <Card className="border-wed-rose/30">
-                <CardContent className="flex flex-col gap-4 p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-base font-semibold text-wed-mulberry">{t.label}</h3>
-                      <p className="text-xs text-zinc-500">{section?.description}</p>
-                    </div>
-                    <span className="text-sm font-semibold text-wed-flamingo">{section?.progress ?? 0}%</span>
-                  </div>
-                  <Progress value={section?.progress ?? 0} />
-                  <ComingSoon triggerClassName="inline-flex h-10 w-fit items-center justify-center rounded-full bg-wed-flamingo px-6 text-sm font-semibold text-white hover:bg-wed-raspberry">
-                    Edit {t.label}
-                  </ComingSoon>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          );
-        })}
+      <EditProfileDialog
+        open={editOpen}
+        section={editSection}
+        profile={profile}
+        onSectionChange={setEditSection}
+        onClose={() => setEditOpen(false)}
+        onSaved={applyProfile}
+      />
 
-        <TabsContent value="settings">
-          <Card className="border-wed-rose/30">
-            <CardContent className="flex flex-col divide-y divide-wed-rose/15 p-0">
-              {[
-                { label: "Email notifications", desc: "Receive updates about matches and messages via email" },
-                { label: "SMS alerts", desc: "Get OTP and important alerts via SMS" },
-                { label: "Show online status", desc: "Let other members see when you're active" },
-              ].map((item, i) => (
-                <div key={item.label} className="flex items-center justify-between gap-3 p-4">
-                  <div>
-                    <p className="text-sm font-medium text-wed-brown">{item.label}</p>
-                    <p className="text-xs text-zinc-500">{item.desc}</p>
-                  </div>
-                  <Switch defaultChecked={i !== 2} />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </TabsContent>
+      <PhotoManagerDialog open={photoDialogOpen} profile={profile} onClose={() => setPhotoDialogOpen(false)} onSaved={applyProfile} />
 
-        <TabsContent value="privacy">
-          <Card className="border-wed-rose/30">
-            <CardContent className="flex flex-col divide-y divide-wed-rose/15 p-0">
-              {[
-                { label: "Hide my profile from search engines", desc: "Prevent your profile from showing up in Google search" },
-                { label: "Restrict contact details to premium members", desc: "Only paid members can view your phone/email" },
-                { label: "Block members from a specific community", desc: "Manage a block list by community or location" },
-              ].map((item) => (
-                <div key={item.label} className="flex items-center justify-between gap-3 p-4">
-                  <div>
-                    <p className="text-sm font-medium text-wed-brown">{item.label}</p>
-                    <p className="text-xs text-zinc-500">{item.desc}</p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
-    </>
+      {authUser && verifyPurpose && (
+        <VerifyContactDialog
+          open
+          onOpenChange={(open) => !open && setVerifyPurpose(null)}
+          userId={authUser.id}
+          purpose={verifyPurpose}
+          destination={verifyPurpose === "email_verification" ? authUser.email : authUser.phone}
+          onVerified={refreshAuthUser}
+        />
+      )}
+    </div>
   );
 }

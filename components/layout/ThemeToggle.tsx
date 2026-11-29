@@ -12,10 +12,10 @@ export function ThemeToggle() {
       type="button"
       aria-label="Toggle theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-admin-border bg-admin-surface text-zinc-500 transition-colors hover:bg-admin-surface-2 hover:text-admin-primary dark:text-zinc-300"
+      className="relative flex h-9 w-9 items-center justify-center rounded-lg text-wed-fuchsia transition-colors hover:bg-wed-blush/60 dark:text-wed-rose"
     >
       <span suppressHydrationWarning>
-        {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        {resolvedTheme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
       </span>
     </button>
   );

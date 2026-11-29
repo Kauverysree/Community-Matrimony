@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Home,
+  FileText,
   LayoutDashboard,
   UserRound,
   UserRoundCheck,
@@ -23,6 +25,8 @@ import {
   LifeBuoy,
   UserCog,
   Sparkles,
+  Camera,
+  Palette,
 } from "lucide-react";
 
 export interface NavItem {
@@ -30,6 +34,9 @@ export interface NavItem {
   href: string;
   icon: LucideIcon;
   badge?: string;
+  /** Omit for "any admin". Set to restrict a nav entry to specific roles
+   * (e.g. "super_admin" for the community-admin creation screen). */
+  requiresRole?: string;
 }
 
 export interface NavGroup {
@@ -48,8 +55,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Bride Management", href: "/admin/brides", icon: UserRound },
       { label: "Groom Management", href: "/admin/grooms", icon: UserRoundCheck },
       { label: "Profile Approval", href: "/admin/approvals", icon: ClipboardCheck, badge: "12" },
+      { label: "Photo Approval", href: "/admin/photo-approval", icon: Camera },
       { label: "Documents", href: "/admin/documents", icon: FileStack },
       { label: "Horoscope Generator", href: "/admin/horoscope-generator", icon: Sparkles },
+      { label: "Horoscope Template", href: "/admin/horoscope-template", icon: Palette },
     ],
   },
   {
@@ -83,7 +92,12 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "System",
     items: [
       { label: "Settings", href: "/admin/settings", icon: Settings },
-      { label: "Community Admin Management", href: "/admin/community-admins", icon: UserCog },
+      {
+        label: "Community Admin Management",
+        href: "/admin/community-admins",
+        icon: UserCog,
+        requiresRole: "super_admin",
+      },
       { label: "Roles & Permissions", href: "/admin/roles", icon: ShieldCheck },
       { label: "Audit Logs", href: "/admin/audit-logs", icon: History },
       { label: "Support Tickets", href: "/admin/support-tickets", icon: LifeBuoy },
@@ -91,7 +105,26 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
+/** The eight top-level entries shown in the sidebar, in the dashboard design's order. */
+export const PRIMARY_NAV: NavItem[] = [
+  { label: "Dashboard", href: "/admin", icon: Home },
+  { label: "Members", href: "/admin/users", icon: UserRound },
+  { label: "Approvals", href: "/admin/approvals", icon: ClipboardCheck },
+  { label: "Profile Management", href: "/admin/brides", icon: Users2 },
+  { label: "Payments", href: "/admin/payments", icon: CreditCard },
+  { label: "Reports", href: "/admin/reports", icon: BarChart3 },
+  { label: "Content", href: "/admin/cms", icon: FileText },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
+];
+
+const PRIMARY_HREFS = new Set(PRIMARY_NAV.map((item) => item.href));
+
+/** Everything from NAV_GROUPS that isn't already a primary entry - shown under "More". */
+export const SECONDARY_NAV: NavItem[] = NAV_GROUPS.flatMap((group) => group.items).filter(
+  (item) => !PRIMARY_HREFS.has(item.href),
+);
+
+export const ALL_NAV_ITEMS: NavItem[] = [...PRIMARY_NAV, ...SECONDARY_NAV];
 
 export function findNavItem(pathname: string): NavItem | undefined {
   const exact = ALL_NAV_ITEMS.find((item) => item.href === pathname);

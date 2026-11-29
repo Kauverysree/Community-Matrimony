@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 
 // Minimal test runner config, added specifically to cover the 1.3
 // admin-guard remediation with a real (rather than purely manual) check.
-// Deliberately not wired into `npm run build` / `next build` — `npm test`
+// Deliberately not wired into `npm run build` / `next build` - `npm test`
 // is a separate script so this can't disrupt the production build.
 export default defineConfig({
   plugins: [react()],

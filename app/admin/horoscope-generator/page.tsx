@@ -9,14 +9,14 @@ export default function HoroscopeGeneratorPage() {
 
       <div className="no-print relative z-10 flex flex-col items-center gap-2 py-4 text-center">
         <Breadcrumb items={[{ label: "Horoscope Generator" }]} />
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold text-[#5c4433] sm:text-4xl">
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold text-[#6b2f38] sm:text-4xl">
           Discover What the{" "}
           <span className="font-[family-name:var(--font-script)] text-4xl font-bold text-[#c2707a] sm:text-5xl">
             Stars
           </span>{" "}
           Reveal
         </h1>
-        <p className="max-w-lg text-sm text-[#8a6a56]">
+        <p className="max-w-lg text-sm text-[#a8767d]">
           Enter the birth chart planets on the Rasi and Navamsa boxes below, then preview and print or save the
           horoscope as a PDF.
         </p>

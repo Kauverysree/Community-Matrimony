@@ -56,7 +56,7 @@ export const MOCK_MATCHES: MatchProfile[] = NAMES.map((name, i) => ({
   location: LOCATIONS[i % LOCATIONS.length],
   religion: "Hindu",
   community: ["Vanniyar", "Mudaliar", "Chettiar", "Naidu", "Gounder"][i % 5],
-  subCaste: "—",
+  subCaste: "-",
   star: ["Pooram", "Rohini", "Ashwini", "Bharani", "Uthiram"][i % 5],
   rasi: ["Simha", "Mesha", "Kanni", "Thulam", "Kataka"][i % 5],
   compatibility: 72 + ((i * 7) % 26),
@@ -125,11 +125,11 @@ export const MOCK_MESSAGES: MessageEntry[] = [
 ];
 
 export const HOROSCOPE_MOCK = {
-  today: "A favorable day for new connections — Venus transits your 7th house, boosting relationship prospects.",
+  today: "A favorable day for new connections - Venus transits your 7th house, boosting relationship prospects.",
   luckyColor: "Rose Pink",
   luckyNumber: 7,
   marriagePrediction: "Strong marriage yoga indicated between 2026–2027 as per current Dasa period.",
-  planetaryTransit: "Jupiter transiting Rasi — favorable for partnership decisions.",
+  planetaryTransit: "Jupiter transiting Rasi - favorable for partnership decisions.",
   currentDasa: "Venus Mahadasa / Mercury Bhukti",
   marriageTiming: "Likely within the next 8–14 months",
 };

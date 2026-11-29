@@ -1,6 +1,5 @@
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ProfileManagementView } from "@/components/admin/profiles/ProfileManagementView";
-import { GROOM_PROFILES } from "@/lib/admin/dummy-data";
 
 export default function GroomManagementPage() {
   return (
@@ -12,7 +11,7 @@ export default function GroomManagementPage() {
           Manage, verify, and moderate all groom profiles on the platform.
         </p>
       </div>
-      <ProfileManagementView gender="groom" profiles={GROOM_PROFILES} />
+      <ProfileManagementView gender="groom" />
     </div>
   );
 }

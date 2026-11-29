@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+import type { ApiProfile } from "@/lib/api/profiles";
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -8,14 +10,31 @@ export interface AuthUser {
   is_email_verified: boolean;
   is_phone_verified: boolean;
   roles: string[];
+  full_name?: string | null;
+  username?: string | null;
+  community?: string | null;
+  district?: string | null;
+  place?: string | null;
+}
+
+export function hasAdminRole(user: Pick<AuthUser, "roles"> | null | undefined): boolean {
+  // super_admin is a distinct role name from "admin" (see DEFAULT_ROLES in
+  // app/db/seed.py) but is a strict superset of admin's permissions, so an
+  // account holding only super_admin must still count as admin here.
+  return !!user && (user.roles.includes("admin") || user.roles.includes("super_admin"));
 }
 
 interface AuthState {
   user: AuthUser | null;
+  // The signed-in member's own bride/groom profile (GET /profiles/me). Null
+  // for admins and for logins that have no profile row yet. Not persisted:
+  // Providers re-fetches it on every page load right after /auth/me.
+  profile: ApiProfile | null;
   accessToken: string | null;
   refreshToken: string | null;
   isInitialized: boolean;
   setSession: (user: AuthUser, accessToken: string, refreshToken: string, persist?: boolean) => void;
+  setProfile: (profile: ApiProfile | null) => void;
   setAccessToken: (accessToken: string) => void;
   clearSession: () => void;
   hydrate: () => void;
@@ -23,12 +42,6 @@ interface AuthState {
 
 const REFRESH_TOKEN_KEY = "cm_refresh_token";
 const USER_KEY = "cm_user";
-
-// Sentinel used by the demo/preview login bypasses (see LoginModal +
-// lib/config/demo-mode.ts) instead of a real backend-issued token. It is
-// never a well-formed JWT by design, so it's explicitly exempted from the
-// JWT validation below rather than being treated as tampered.
-const PREVIEW_REFRESH_TOKEN = "preview-refresh-token";
 
 function base64UrlDecode(segment: string): string {
   const padded = segment.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(segment.length / 4) * 4, "=");
@@ -41,13 +54,11 @@ function base64UrlDecode(segment: string): string {
  * header/payload decode as JSON) and, if it carries an `exp` claim, that the
  * claim hasn't passed. This does NOT verify the token's signature (the
  * frontend has no way to do that) and does NOT change where the token is
- * stored — it only avoids trusting a stored value that is already known to
+ * stored - it only avoids trusting a stored value that is already known to
  * be unusable (expired) or not a token at all (malformed/tampered), instead
  * of firing a refresh request that would fail anyway.
  */
 function isRefreshTokenUsable(token: string): boolean {
-  if (token === PREVIEW_REFRESH_TOKEN) return true;
-
   const parts = token.split(".");
   if (parts.length !== 3 || parts.some((part) => part.length === 0)) return false;
 
@@ -57,9 +68,9 @@ function isRefreshTokenUsable(token: string): boolean {
     if (typeof payload.exp === "number") {
       return payload.exp * 1000 > Date.now();
     }
-    return true; // no exp claim to check — shape is valid, let the server decide
+    return true; // no exp claim to check - shape is valid, let the server decide
   } catch {
-    return false; // not valid base64/JSON — malformed or tampered
+    return false; // not valid base64/JSON - malformed or tampered
   }
 }
 
@@ -73,6 +84,7 @@ function wipeStoredSession() {
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
+  profile: null,
   accessToken: null,
   refreshToken: null,
   isInitialized: false,
@@ -86,16 +98,28 @@ export const useAuthStore = create<AuthState>((set) => ({
         window.localStorage.setItem(USER_KEY, JSON.stringify(user));
       }
       document.cookie = "cm_has_session=1; path=/; max-age=2592000; samesite=lax";
-      document.cookie = `cm_is_admin=${user.roles.includes("admin") ? "1" : "0"}; path=/; max-age=2592000; samesite=lax`;
+      const hasAdminAccess = hasAdminRole(user);
+      document.cookie = `cm_is_admin=${hasAdminAccess ? "1" : "0"}; path=/; max-age=2592000; samesite=lax`;
+      if (process.env.NODE_ENV !== "production") {
+        // eslint-disable-next-line no-console
+        console.debug("[auth] session_stored", {
+          userId: user.id,
+          roles: user.roles,
+          persistedToLocalStorage: persist,
+          hasAdminAccess,
+        });
+      }
     }
     set({ user, accessToken, refreshToken });
   },
+
+  setProfile: (profile) => set({ profile }),
 
   setAccessToken: (accessToken) => set({ accessToken }),
 
   clearSession: () => {
     wipeStoredSession();
-    set({ user: null, accessToken: null, refreshToken: null });
+    set({ user: null, profile: null, accessToken: null, refreshToken: null });
   },
 
   hydrate: () => {
@@ -104,14 +128,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     const rawUser = window.localStorage.getItem(USER_KEY);
 
     if (refreshToken && !isRefreshTokenUsable(refreshToken)) {
-      // Expired or malformed/tampered — force logout instead of handing a
+      // Expired or malformed/tampered - force logout instead of handing a
       // dead/untrustworthy token to the refresh flow. Does NOT resolve the
       // underlying exposure of storing the token in localStorage (readable
-      // by any script that can run on the page, e.g. via XSS) — see the
+      // by any script that can run on the page, e.g. via XSS) - see the
       // remediation report for that caveat; this only shrinks the window in
       // which a stale or corrupted token gets used.
       wipeStoredSession();
-      set({ user: null, accessToken: null, refreshToken: null, isInitialized: true });
+      set({ user: null, profile: null, accessToken: null, refreshToken: null, isInitialized: true });
       return;
     }
 
@@ -119,7 +143,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       user = rawUser ? (JSON.parse(rawUser) as AuthUser) : null;
     } catch {
-      // Corrupted user record alongside a fine token — drop just the user,
+      // Corrupted user record alongside a fine token - drop just the user,
       // the refresh flow (providers.tsx) will re-fetch /auth/me anyway.
       user = null;
     }

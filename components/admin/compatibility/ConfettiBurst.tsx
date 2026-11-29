@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 
-const COLORS = ["#c2707a", "#c9a15e", "#e8b4b8", "#f4d9a0", "#a85862"];
+const COLORS = ["#c2707a", "#e08d95", "#e8b4b8", "#f7c9ce", "#a85862"];
 
 // Deterministic pseudo-random noise (no Math.random) so the burst layout
 // stays stable across re-renders instead of reshuffling every render.

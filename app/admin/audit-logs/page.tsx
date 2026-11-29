@@ -3,49 +3,42 @@
 import * as React from "react";
 import { Search } from "lucide-react";
 
+import { listAuditLogs, type AuditLogEntry } from "@/lib/api/audit-logs";
+import { extractApiErrorMessage } from "@/lib/api/client";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Avatar } from "@/components/ui/avatar";
 import { Pagination } from "@/components/ui/pagination";
-
-interface AuditEntry {
-  id: string;
-  actor: string;
-  actorAvatar: string;
-  action: string;
-  target: string;
-  ip: string;
-  timestamp: string;
-  severity: "info" | "warning" | "critical";
-}
-
-const ACTIONS = [
-  "Approved bride profile", "Rejected groom profile", "Updated subscription plan", "Issued refund",
-  "Suspended profile", "Updated master data", "Sent bulk notification", "Modified role permissions",
-  "Deleted CMS page", "Verified Aadhaar document",
-];
-const ACTORS = ["Admin Rekha", "Admin Suresh", "Support Priya", "Verification Officer Kumar", "Super Admin"];
-
-const LOGS: AuditEntry[] = Array.from({ length: 48 }, (_, i) => ({
-  id: `LOG-${1000 + i}`,
-  actor: ACTORS[i % ACTORS.length],
-  actorAvatar: `https://i.pravatar.cc/100?img=${(i % 60) + 1}`,
-  action: ACTIONS[i % ACTIONS.length],
-  target: `CM${i % 2 === 0 ? "B" : "G"}${10000 + i}`,
-  ip: `103.21.${i % 255}.${(i * 3) % 255}`,
-  timestamp: new Date(Date.now() - i * 3 * 3600000).toISOString().replace("T", " ").slice(0, 19),
-  severity: i % 9 === 0 ? "critical" : i % 4 === 0 ? "warning" : "info",
-}));
 
 const PAGE_SIZE = 12;
 
 export default function AuditLogsPage() {
+  const [logs, setLogs] = React.useState<AuditLogEntry[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(1);
 
-  const filtered = LOGS.filter((l) => `${l.actor} ${l.action} ${l.target}`.toLowerCase().includes(search.toLowerCase()));
+  const load = React.useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      setLogs(await listAuditLogs());
+    } catch (error) {
+      setLoadError(extractApiErrorMessage(error, "Could not load audit logs"));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    load();
+  }, [load]);
+
+  const filtered = logs.filter((l) =>
+    `${l.action} ${l.target_table} ${l.target_id}`.toLowerCase().includes(search.toLowerCase()),
+  );
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -55,7 +48,9 @@ export default function AuditLogsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="heading-section">Audit Logs</h1>
-          <p className="text-muted">Every administrative action, tracked for accountability.</p>
+          <p className="text-muted">
+            Every create/edit/delete made through the /admin database console, tracked for accountability.
+          </p>
         </div>
         <div className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
@@ -63,39 +58,44 @@ export default function AuditLogsPage() {
         </div>
       </div>
 
+      {loadError && (
+        <div role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          {loadError} <button className="underline" onClick={() => load()}>Retry</button>
+        </div>
+      )}
+
       <Card className="overflow-hidden">
         <div className="overflow-x-auto scrollbar-thin">
-          <table className="w-full min-w-[900px] text-left text-sm">
+          <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="border-b border-admin-border bg-admin-surface-2/60 text-xs uppercase tracking-wide text-zinc-500">
               <tr>
-                <th className="px-4 py-3">Actor</th>
+                <th className="px-4 py-3">Actor (user id)</th>
                 <th className="px-3 py-3">Action</th>
+                <th className="px-3 py-3">Table</th>
                 <th className="px-3 py-3">Target</th>
-                <th className="px-3 py-3">IP Address</th>
                 <th className="px-3 py-3">Timestamp</th>
-                <th className="px-3 py-3">Severity</th>
               </tr>
             </thead>
             <tbody>
-              {items.map((log) => (
+              {loading && (
+                <tr><td colSpan={5} className="px-4 py-12 text-center text-sm text-zinc-400">Loading…</td></tr>
+              )}
+              {!loading && !loadError && items.map((log) => (
                 <tr key={log.id} className="border-b border-admin-border last:border-0 hover:bg-admin-surface-2/40">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2.5">
-                      <Avatar src={log.actorAvatar} alt={log.actor} size={28} />
-                      <span className="text-zinc-700 dark:text-zinc-200">{log.actor}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-3 text-zinc-600 dark:text-zinc-300">{log.action}</td>
-                  <td className="px-3 py-3 font-mono text-xs text-zinc-500">{log.target}</td>
-                  <td className="px-3 py-3 font-mono text-xs text-zinc-500">{log.ip}</td>
-                  <td className="px-3 py-3 text-xs text-zinc-500">{log.timestamp}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-zinc-500">{log.actor_user_id ?? "system"}</td>
                   <td className="px-3 py-3">
-                    <Badge variant={log.severity === "critical" ? "danger" : log.severity === "warning" ? "warning" : "secondary"}>
-                      {log.severity}
+                    <Badge variant={log.action === "delete" ? "danger" : log.action === "create" ? "success" : "secondary"}>
+                      {log.action}
                     </Badge>
                   </td>
+                  <td className="px-3 py-3 text-zinc-600 dark:text-zinc-300">{log.target_table}</td>
+                  <td className="px-3 py-3 font-mono text-xs text-zinc-500">{log.target_id}</td>
+                  <td className="px-3 py-3 text-xs text-zinc-500">{new Date(log.created_at).toLocaleString()}</td>
                 </tr>
               ))}
+              {!loading && !loadError && filtered.length === 0 && (
+                <tr><td colSpan={5} className="px-4 py-12 text-center text-sm text-zinc-400">No records found.</td></tr>
+              )}
             </tbody>
           </table>
         </div>

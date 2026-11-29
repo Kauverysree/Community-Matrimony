@@ -81,9 +81,9 @@ export function HoroscopeGenerator() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 print:gap-0">
-      <Card className="no-print rounded-3xl border-[#e8d7bd] bg-[#fffaf1]/90 shadow-md backdrop-blur">
+      <Card className="no-print rounded-3xl border-[#f0c9ce] bg-[#fffbfc]/90 shadow-md backdrop-blur">
         <CardHeader>
-          <CardTitle className="font-[family-name:var(--font-display)] text-lg text-[#5c4433]">
+          <CardTitle className="font-[family-name:var(--font-display)] text-lg text-[#6b2f38]">
             Birth Details
           </CardTitle>
         </CardHeader>
@@ -139,7 +139,7 @@ export function HoroscopeGenerator() {
             <Input
               value={details.dasaBalance}
               onChange={(e) => updateDetail("dasaBalance", e.target.value)}
-              placeholder="e.g. Venus Dasa — 5 Years, 3 Months, 12 Days"
+              placeholder="e.g. Venus Dasa - 5 Years, 3 Months, 12 Days"
             />
           </FormField>
         </CardContent>
@@ -147,21 +147,21 @@ export function HoroscopeGenerator() {
 
       <div id="print-area">
         <TraditionalFrame>
-        <Card className="rounded-3xl border-[#e8d7bd] bg-[#fffaf1] shadow-lg print:rounded-none print:border-0 print:shadow-none">
+        <Card className="rounded-3xl border-[#f0c9ce] bg-[#fffbfc] shadow-lg print:rounded-none print:border-0 print:shadow-none">
           <CardContent className="print:p-0">
-            <p className="mb-2 text-center text-sm tracking-[0.3em] text-[#c9a15e] print:mb-1.5">
+            <p className="mb-2 text-center text-sm tracking-[0.3em] text-[#a85862] print:mb-1.5">
               ❖ ॐ ❖
             </p>
-            <div className="mb-4 flex items-center justify-between gap-3 border-b-2 border-double border-[#c9a15e] pb-3 print:mb-3 print:pb-2">
+            <div className="mb-4 flex items-center justify-between gap-3 border-b-2 border-double border-[#a85862] pb-3 print:mb-3 print:pb-2">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c2707a]">
                   <Heart className="h-4 w-4 fill-white text-white" />
                 </span>
                 <div>
-                  <p className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight text-[#5c4433]">
+                  <p className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight text-[#6b2f38]">
                     Community Matrimony
                   </p>
-                  <p className="text-[11px] leading-tight text-[#8a6a56]">
+                  <p className="text-[11px] leading-tight text-[#a8767d]">
                     Chennai, Tamil Nadu, India · +91 90000 00000 · support@communitymatrimony.com
                   </p>
                 </div>
@@ -176,60 +176,60 @@ export function HoroscopeGenerator() {
               </Button>
             </div>
 
-            <p className="mb-3 text-center font-[family-name:var(--font-display)] text-base font-semibold text-[#5c4433] print:mb-2">
+            <p className="mb-3 text-center font-[family-name:var(--font-display)] text-base font-semibold text-[#6b2f38] print:mb-2">
               Horoscope Chart
             </p>
 
-            <div className="mb-6 grid grid-cols-2 gap-x-6 gap-y-2 rounded-2xl border border-[#e8d7bd] bg-[#fbf3df]/70 p-4 font-[family-name:var(--font-display)] text-sm text-[#5c4433] sm:grid-cols-4 print:mb-3 print:gap-y-1 print:p-3 print:text-xs">
+            <div className="mb-6 grid grid-cols-2 gap-x-6 gap-y-2 rounded-2xl border border-[#f0c9ce] bg-[#fdf2f4]/70 p-4 font-[family-name:var(--font-display)] text-sm text-[#6b2f38] sm:grid-cols-4 print:mb-3 print:gap-y-1 print:p-3 print:text-xs">
               <p>
-                <span className="font-semibold">Name:</span> {details.name || "—"}
+                <span className="font-semibold">Name:</span> {details.name || "-"}
               </p>
               <p>
-                <span className="font-semibold">Gender:</span> {details.gender || "—"}
+                <span className="font-semibold">Gender:</span> {details.gender || "-"}
               </p>
               <p>
-                <span className="font-semibold">Date of Birth:</span> {details.dob || "—"}
+                <span className="font-semibold">Date of Birth:</span> {details.dob || "-"}
               </p>
               <p>
-                <span className="font-semibold">Time of Birth:</span> {details.timeOfBirth || "—"}
+                <span className="font-semibold">Time of Birth:</span> {details.timeOfBirth || "-"}
               </p>
               <p>
-                <span className="font-semibold">Day:</span> {details.dayOfBirth || "—"}
+                <span className="font-semibold">Day:</span> {details.dayOfBirth || "-"}
               </p>
               <p>
-                <span className="font-semibold">Place:</span> {details.placeOfBirth || "—"}
+                <span className="font-semibold">Place:</span> {details.placeOfBirth || "-"}
               </p>
               <p>
-                <span className="font-semibold">Star / Pada:</span> {details.star || "—"}
+                <span className="font-semibold">Star / Pada:</span> {details.star || "-"}
                 {details.nakshatraPada ? ` / ${details.nakshatraPada}` : ""}
               </p>
               <p>
-                <span className="font-semibold">Rasi:</span> {details.rasi || "—"}
+                <span className="font-semibold">Rasi:</span> {details.rasi || "-"}
               </p>
               <p>
-                <span className="font-semibold">Lagna:</span> {details.lagna || "—"}
+                <span className="font-semibold">Lagna:</span> {details.lagna || "-"}
               </p>
               <p>
-                <span className="font-semibold">Gana:</span> {details.gana || "—"}
+                <span className="font-semibold">Gana:</span> {details.gana || "-"}
               </p>
               <p>
-                <span className="font-semibold">Nadi:</span> {details.nadi || "—"}
+                <span className="font-semibold">Nadi:</span> {details.nadi || "-"}
               </p>
               <p>
-                <span className="font-semibold">Yoni:</span> {details.yoni || "—"}
+                <span className="font-semibold">Yoni:</span> {details.yoni || "-"}
               </p>
               <p className="col-span-2 sm:col-span-4">
-                <span className="font-semibold">Vimshottari Dasa Balance:</span> {details.dasaBalance || "—"}
+                <span className="font-semibold">Vimshottari Dasa Balance:</span> {details.dasaBalance || "-"}
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 print:gap-4">
               <div>
                 <div className="mb-3 flex items-center justify-center gap-2 print:mb-1">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c9a15e]/15 text-[#c9a15e]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#a85862]/15 text-[#a85862]">
                     <Sun className="h-4 w-4" strokeWidth={1.5} />
                   </span>
-                  <p className="font-[family-name:var(--font-display)] text-base font-semibold text-[#5c4433]">
+                  <p className="font-[family-name:var(--font-display)] text-base font-semibold text-[#6b2f38]">
                     Rasi Chart
                   </p>
                 </div>
@@ -240,7 +240,7 @@ export function HoroscopeGenerator() {
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c2707a]/15 text-[#c2707a]">
                     <Moon className="h-4 w-4" strokeWidth={1.5} />
                   </span>
-                  <p className="font-[family-name:var(--font-display)] text-base font-semibold text-[#5c4433]">
+                  <p className="font-[family-name:var(--font-display)] text-base font-semibold text-[#6b2f38]">
                     Navamsa Chart
                   </p>
                 </div>
@@ -249,7 +249,7 @@ export function HoroscopeGenerator() {
             </div>
 
             <div className="mt-8 print:mt-3">
-              <p className="mb-3 text-center font-[family-name:var(--font-display)] text-base font-semibold text-[#5c4433] print:mb-1.5 print:text-sm">
+              <p className="mb-3 text-center font-[family-name:var(--font-display)] text-base font-semibold text-[#6b2f38] print:mb-1.5 print:text-sm">
                 Planetary Positions (Graha Sphuta)
               </p>
               <PlanetaryPositionsTable value={positions} onChange={updatePosition} />

@@ -35,6 +35,16 @@ export interface Profile {
   registeredOn: string;
   phone: string;
   email: string;
+  // Real selfie-verification fields (see auth-service ProfileResponse) -
+  // undefined for pure demo/mock profiles that were never backed by an API
+  // call, in which case buildProfileExtras falls back to its existing
+  // pseudo-random placeholder for the Selfie Verification row.
+  selfiePhoto?: string | null;
+  selfieVerified?: boolean;
+  // Tri-state review flag (see auth-service Profile.selfie_status) -
+  // distinguishes "never reviewed" from "reviewed and rejected", which
+  // selfieVerified alone (false for both) can't.
+  selfieStatus?: VerificationStatus;
 }
 
 const FIRST_NAMES_F = [
@@ -143,21 +153,6 @@ export const DASHBOARD_STATS = {
   panPending: 268,
 };
 
-export const MONTHLY_REGISTRATIONS = [
-  { month: "Jan", brides: 210, grooms: 190 },
-  { month: "Feb", brides: 240, grooms: 205 },
-  { month: "Mar", brides: 280, grooms: 250 },
-  { month: "Apr", brides: 260, grooms: 230 },
-  { month: "May", brides: 300, grooms: 275 },
-  { month: "Jun", brides: 340, grooms: 300 },
-  { month: "Jul", brides: 390, grooms: 330 },
-  { month: "Aug", brides: 360, grooms: 320 },
-  { month: "Sep", brides: 410, grooms: 355 },
-  { month: "Oct", brides: 450, grooms: 390 },
-  { month: "Nov", brides: 420, grooms: 370 },
-  { month: "Dec", brides: 470, grooms: 410 },
-];
-
 export const REVENUE_TREND = [
   { month: "Jan", revenue: 820000 },
   { month: "Feb", revenue: 910000 },
@@ -173,38 +168,6 @@ export const REVENUE_TREND = [
   { month: "Dec", revenue: 1284500 },
 ];
 
-export const GENDER_RATIO = [
-  { name: "Brides", value: BRIDE_PROFILES.length + 3120 },
-  { name: "Grooms", value: GROOM_PROFILES.length + 2870 },
-];
-
-export const SUBSCRIPTION_SALES = [
-  { name: "Free", value: 4210 },
-  { name: "Silver", value: 1240 },
-  { name: "Gold", value: 780 },
-  { name: "Diamond", value: 340 },
-  { name: "VIP", value: 118 },
-];
-
-export const AGE_DISTRIBUTION = [
-  { range: "18-24", count: 1120 },
-  { range: "25-29", count: 2340 },
-  { range: "30-34", count: 1680 },
-  { range: "35-39", count: 860 },
-  { range: "40-45", count: 410 },
-  { range: "45+", count: 190 },
-];
-
-export const COMMUNITY_DISTRIBUTION = COMMUNITIES.slice(0, 7).map((c, i) => ({
-  name: c,
-  value: 900 - i * 95 + Math.round(Math.sin(i) * 40),
-}));
-
-export const STATE_DISTRIBUTION = Object.keys(STATES).map((s, i) => ({
-  name: s,
-  value: 1400 - i * 160,
-}));
-
 export interface ActivityItem {
   id: string;
   type: "registration" | "payment" | "approval" | "verification" | "premium";
@@ -216,12 +179,12 @@ export interface ActivityItem {
 
 export const RECENT_ACTIVITIES: ActivityItem[] = [
   { id: "1", type: "registration", title: "New Registration", description: "Ananya Sharma created a bride profile", time: "2 minutes ago", avatar: "https://i.pravatar.cc/100?img=5" },
-  { id: "2", type: "payment", title: "Payment Received", description: "Karthik Iyer purchased Gold plan — ₹4,999", time: "18 minutes ago", avatar: "https://i.pravatar.cc/100?img=12" },
+  { id: "2", type: "payment", title: "Payment Received", description: "Karthik Iyer purchased Gold plan - ₹4,999", time: "18 minutes ago", avatar: "https://i.pravatar.cc/100?img=12" },
   { id: "3", type: "approval", title: "Profile Approved", description: "Divya Nair's profile approved by Admin Rekha", time: "42 minutes ago", avatar: "https://i.pravatar.cc/100?img=25" },
   { id: "4", type: "verification", title: "Verification Pending", description: "Vijay Reddy submitted Aadhaar for review", time: "1 hour ago", avatar: "https://i.pravatar.cc/100?img=33" },
   { id: "5", type: "premium", title: "New Premium User", description: "Sneha Menon upgraded to Diamond membership", time: "2 hours ago", avatar: "https://i.pravatar.cc/100?img=44" },
   { id: "6", type: "registration", title: "New Registration", description: "Prakash Rao created a groom profile", time: "3 hours ago", avatar: "https://i.pravatar.cc/100?img=51" },
-  { id: "7", type: "payment", title: "Payment Received", description: "Meera Pillai renewed Silver plan — ₹1,499", time: "5 hours ago", avatar: "https://i.pravatar.cc/100?img=60" },
+  { id: "7", type: "payment", title: "Payment Received", description: "Meera Pillai renewed Silver plan - ₹1,499", time: "5 hours ago", avatar: "https://i.pravatar.cc/100?img=60" },
 ];
 
 export function getProfilesByGender(gender: Gender): Profile[] {

@@ -59,7 +59,7 @@ export default function SuccessStoriesPage() {
               <Card key={t.id} className="border-wed-rose/30 p-5">
                 <Quote className="h-5 w-5 text-wed-rose" />
                 <p className="mt-2 text-sm text-zinc-600">{t.text}</p>
-                <p className="mt-3 text-xs font-medium text-wed-mulberry">— {t.name}</p>
+                <p className="mt-3 text-xs font-medium text-wed-mulberry">- {t.name}</p>
               </Card>
             ))}
           </div>

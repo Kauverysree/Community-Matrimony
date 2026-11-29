@@ -14,13 +14,13 @@ export function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="border-wed-rose/30">
+    <Card className="member-shadow border-member-line">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-wed-mulberry">
-          {Icon && <Icon className="h-4 w-4 text-wed-flamingo" />}
+        <CardTitle className="flex items-center gap-2 font-heading text-[18px] font-semibold text-wed-mulberry">
+          {Icon && <Icon className="h-[18px] w-[18px] text-wed-fuchsia" strokeWidth={1.6} />}
           {title}
         </CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
+        {description && <CardDescription className="text-member-muted">{description}</CardDescription>}
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>

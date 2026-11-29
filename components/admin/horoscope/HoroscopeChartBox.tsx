@@ -51,8 +51,8 @@ interface HoroscopeChartBoxProps {
 
 export function HoroscopeChartBox({ title, value, onChange }: HoroscopeChartBoxProps) {
   return (
-    <div className="mx-auto w-full max-w-[260px] rounded-xl border border-[#c9a15e]/60 bg-[#fbf3df] p-2 font-serif shadow-sm">
-      <div className="relative aspect-square w-full rounded-md border border-[#c9a15e]">
+    <div className="mx-auto w-full max-w-[260px] rounded-xl border border-[#a85862]/60 bg-[#fdf2f4] p-2 font-serif shadow-sm">
+      <div className="relative aspect-square w-full rounded-md border border-[#a85862]">
         <div className="grid h-full w-full grid-cols-4 grid-rows-4">
           {GRID_CELLS.map((cell) => {
             const isRightEdge = cell.col === 4;
@@ -62,19 +62,19 @@ export function HoroscopeChartBox({ title, value, onChange }: HoroscopeChartBoxP
                 key={cell.sign}
                 style={{ gridColumn: cell.col, gridRow: cell.row }}
                 className={[
-                  "flex flex-col items-center justify-center gap-0.5 border-[#c9a15e]/50 p-0.5 text-center",
+                  "flex flex-col items-center justify-center gap-0.5 border-[#a85862]/50 p-0.5 text-center",
                   isRightEdge ? "" : "border-r",
                   isBottomEdge ? "" : "border-b",
                 ].join(" ")}
               >
-                <span className="text-[7px] font-semibold uppercase tracking-wide text-[#8a6a56]">
+                <span className="text-[7px] font-semibold uppercase tracking-wide text-[#a8767d]">
                   {cell.sign.slice(0, 3)}
                 </span>
                 <textarea
                   value={value[cell.sign]}
                   onChange={(e) => onChange?.(cell.sign, e.target.value)}
                   rows={2}
-                  className="w-full flex-1 resize-none bg-transparent text-center text-[10px] font-semibold leading-tight text-[#5c4433] outline-none"
+                  className="w-full flex-1 resize-none bg-transparent text-center text-[10px] font-semibold leading-tight text-[#6b2f38] outline-none"
                 />
               </div>
             );
@@ -85,11 +85,11 @@ export function HoroscopeChartBox({ title, value, onChange }: HoroscopeChartBoxP
           <div
             className="absolute inset-0 rounded-full"
             style={{
-              background: "repeating-conic-gradient(#c9a15e33 0deg 3deg, transparent 3deg 12deg)",
+              background: "repeating-conic-gradient(#a8586233 0deg 3deg, transparent 3deg 12deg)",
             }}
           />
-          <div className="relative flex h-[68%] w-[68%] items-center justify-center rounded-full border border-[#c9a15e] bg-[#fbf3df]">
-            <span className="font-serif text-[11px] font-bold tracking-wide text-[#5c4433]">{title}</span>
+          <div className="relative flex h-[68%] w-[68%] items-center justify-center rounded-full border border-[#a85862] bg-[#fdf2f4]">
+            <span className="font-serif text-[11px] font-bold tracking-wide text-[#6b2f38]">{title}</span>
           </div>
         </div>
       </div>

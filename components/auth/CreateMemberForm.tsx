@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { register as registerUser } from "@/lib/api/auth";
 import { extractApiErrorMessage } from "@/lib/api/client";
 import { assignRoleToUser, listRoles, type Role } from "@/lib/api/rbac";
-import { createMemberSchema, type CreateMemberFormValues } from "@/lib/validators/auth";
+import { createMemberSchema, type CreateMemberFormValues, normalizeMobile } from "@/lib/validators/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,7 @@ import { Select } from "@/components/ui/select";
 const DEFAULT_ROLE = "user";
 
 // This admin page intentionally uses larger, more prominent fields than the
-// rest of the site's compact forms — scoped locally here rather than as
+// rest of the site's compact forms - scoped locally here rather than as
 // global Input/Select defaults, which previously leaked this sizing into
 // every other form on the site.
 const FIELD_CLASSNAME = "h-14 rounded-lg border-zinc-300 px-4 text-base";
@@ -48,7 +48,11 @@ export function CreateMemberForm() {
     setFormError(null);
     setSuccessMessage(null);
     try {
-      const user = await registerUser(values.email, values.password, values.phone || undefined);
+      const user = await registerUser({
+        email: values.email,
+        password: values.password,
+        phone: values.phone ? normalizeMobile(values.phone) : undefined,
+      });
 
       // Registration always grants the default "user" role; only call the
       // RBAC endpoint when the admin picked something in addition to that.

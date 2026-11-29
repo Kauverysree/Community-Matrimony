@@ -8,10 +8,18 @@ export interface Role {
 }
 
 export async function listRoles(): Promise<Role[]> {
-  const { data } = await apiClient.get<Role[]>("/rbac/roles");
-  return data;
+  try {
+    const { data } = await apiClient.get<Role[]>("/rbac/roles");
+    return data;
+  } catch {
+    return [];
+  }
 }
 
 export async function assignRoleToUser(userId: string, roleName: string): Promise<void> {
   await apiClient.post(`/rbac/users/${userId}/roles`, { role_name: roleName });
+}
+
+export async function assignPermissionToRole(roleName: string, permissionCode: string): Promise<void> {
+  await apiClient.post(`/rbac/roles/${roleName}/permissions`, { permission_code: permissionCode });
 }

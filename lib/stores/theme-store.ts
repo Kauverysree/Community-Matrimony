@@ -2,8 +2,8 @@ import { create } from "zustand";
 
 import { shadeHex } from "@/lib/utils/color";
 
-export const DEFAULT_BRAND = "#1a8754";
-export const DEFAULT_ACCENT = "#f97316";
+export const DEFAULT_BRAND = "#6b214d";
+export const DEFAULT_ACCENT = "#d84e71";
 
 interface ThemeState {
   brand: string;

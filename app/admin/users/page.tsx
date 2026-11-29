@@ -61,7 +61,7 @@ export default function AdminUsersPage() {
       <h1 className="text-2xl font-bold text-zinc-900">Manage Users</h1>
 
       {error && (
-        <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
           {error}
         </div>
       )}
@@ -86,8 +86,8 @@ export default function AdminUsersPage() {
                   <span
                     className={
                       user.is_active
-                        ? "rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700"
-                        : "rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-700"
+                        ? "rounded-full bg-pink-100 px-2 py-1 text-xs font-medium text-pink-700"
+                        : "rounded-full bg-rose-100 px-2 py-1 text-xs font-medium text-rose-700"
                     }
                   >
                     {user.is_active ? "Active" : "Suspended"}

@@ -11,9 +11,8 @@ import searchImg from "@/app/assets/13.jpg";
 import myProfileImg from "@/app/assets/12.jpg";
 import membershipImg from "@/app/assets/15.jpg";
 
+import type { DashboardStats } from "@/lib/api/discovery";
 import { Card } from "@/components/ui/card";
-import { MOCK_MATCHES, MOCK_MESSAGES } from "@/lib/demo/dashboard-mock";
-import { RECEIVED_INTERESTS, SAVED_SEARCHES, PROFILE_SECTIONS } from "@/lib/demo/matrimony-mock";
 
 interface ModuleTile {
   slug: string;
@@ -23,27 +22,34 @@ interface ModuleTile {
   stat: string;
 }
 
-const unreadMessages = MOCK_MESSAGES.reduce((sum, m) => sum + m.unread, 0);
-const pendingInterests = RECEIVED_INTERESTS.filter((i) => i.status === "Pending").length;
-const avgCompletion = Math.round(PROFILE_SECTIONS.reduce((sum, s) => sum + s.progress, 0) / PROFILE_SECTIONS.length);
+export interface QuickNavCounts {
+  stats: DashboardStats | null;
+  unreadMessages: number | null;
+  membershipTier: string | null;
+}
 
-const MODULES: ModuleTile[] = [
-  { slug: "matches", title: "Matches", image: matchesImg, imagePosition: "object-top", stat: `${MOCK_MATCHES.length} matches` },
-  { slug: "interests", title: "Interests", image: interestsImg, imagePosition: "object-center", stat: `${pendingInterests} pending` },
-  { slug: "messages", title: "Messages", image: messagesImg, imagePosition: "object-top", stat: `${unreadMessages} unread` },
-  { slug: "search", title: "Search", image: searchImg, imagePosition: "object-top", stat: `${SAVED_SEARCHES.length} saved` },
-  { slug: "my-profile", title: "My Profile", image: myProfileImg, imagePosition: "object-center", stat: `${avgCompletion}% complete` },
-  { slug: "membership", title: "Membership", image: membershipImg, imagePosition: "object-bottom", stat: "Gold Plan" },
-];
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
 
-export function QuickNavGrid() {
+/** Decorative tile art only - every number on a tile comes from the API. */
+export function QuickNavGrid({ stats, unreadMessages, membershipTier }: QuickNavCounts) {
+  const modules: ModuleTile[] = [
+    { slug: "matches", title: "Matches", image: matchesImg, imagePosition: "object-top", stat: stats ? plural(stats.new_matches, "new match") : "…" },
+    { slug: "interests", title: "Interests", image: interestsImg, imagePosition: "object-center", stat: stats ? `${stats.interests_received} pending` : "…" },
+    { slug: "messages", title: "Messages", image: messagesImg, imagePosition: "object-top", stat: unreadMessages === null ? "…" : `${unreadMessages} unread` },
+    { slug: "search", title: "Search", image: searchImg, imagePosition: "object-top", stat: "Find matches" },
+    { slug: "my-profile", title: "My Profile", image: myProfileImg, imagePosition: "object-center", stat: stats ? `${stats.profile_completion}% complete` : "…" },
+    { slug: "membership", title: "Membership", image: membershipImg, imagePosition: "object-bottom", stat: membershipTier ? `${membershipTier} plan` : "…" },
+  ];
+
   return (
     <section aria-label="Quick navigation">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-base font-semibold text-wed-mulberry">Quick Navigation</h2>
       </div>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-        {MODULES.map((mod, i) => (
+        {modules.map((mod, i) => (
           <motion.div
             key={mod.slug}
             initial={{ opacity: 0, y: 8 }}

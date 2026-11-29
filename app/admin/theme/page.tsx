@@ -40,7 +40,7 @@ export default function AdminThemePage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
           {saved && (
-            <div role="status" className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
+            <div role="status" className="rounded-md border border-pink-200 bg-pink-50 px-3 py-2 text-sm text-pink-700">
               Theme saved.
             </div>
           )}

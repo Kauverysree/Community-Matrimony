@@ -13,15 +13,15 @@ import {
   Eye,
   Pencil,
   Trash2,
-  Ban,
   CheckCircle2,
   XCircle,
-  Send,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Gender, Profile } from "@/lib/admin/dummy-data";
 import { exportProfilesToCsv, exportProfilesToExcel } from "@/lib/admin/export";
+import { deleteProfile, listProfiles, toUiProfile, updateProfile } from "@/lib/api/profiles";
+import { extractApiErrorMessage } from "@/lib/api/client";
 import { Card } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,15 +41,35 @@ import { ProfileFilterBar, EMPTY_FILTERS, type ProfileFilters } from "@/componen
 
 const PAGE_SIZE = 10;
 
-export function ProfileManagementView({ gender, profiles }: { gender: Gender; profiles: Profile[] }) {
+export function ProfileManagementView({ gender }: { gender: Gender }) {
   const label = gender === "bride" ? "Bride" : "Groom";
   const basePath = gender === "bride" ? "/admin/brides" : "/admin/grooms";
 
+  const [profiles, setProfiles] = React.useState<Profile[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
   const [filters, setFilters] = React.useState<ProfileFilters>(EMPTY_FILTERS);
   const [showFilters, setShowFilters] = React.useState(false);
   const [page, setPage] = React.useState(1);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
+
+  const loadProfiles = React.useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const rows = await listProfiles({ profile_type: gender });
+      setProfiles(rows.map(toUiProfile));
+    } catch (error) {
+      setLoadError(extractApiErrorMessage(error, "Could not load profiles"));
+    } finally {
+      setLoading(false);
+    }
+  }, [gender]);
+
+  React.useEffect(() => {
+    loadProfiles();
+  }, [loadProfiles]);
 
   const options = React.useMemo(
     () => ({
@@ -94,7 +114,35 @@ export function ProfileManagementView({ gender, profiles }: { gender: Gender; pr
     setSelected(next);
   };
 
-  const notify = (action: string, profile: Profile) => toast.success(`${action}: ${profile.name}`);
+  const approve = async (profile: Profile) => {
+    try {
+      await updateProfile(profile.id, { status: "approved" });
+      toast.success(`Approved: ${profile.name}`);
+      await loadProfiles();
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, "Could not approve profile"));
+    }
+  };
+
+  const reject = async (profile: Profile) => {
+    try {
+      await updateProfile(profile.id, { status: "rejected" });
+      toast.success(`Rejected: ${profile.name}`);
+      await loadProfiles();
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, "Could not reject profile"));
+    }
+  };
+
+  const remove = async (profile: Profile) => {
+    try {
+      await deleteProfile(profile.id);
+      toast.success(`Deleted: ${profile.name}`);
+      await loadProfiles();
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, "Could not delete profile"));
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -142,11 +190,17 @@ export function ProfileManagementView({ gender, profiles }: { gender: Gender; pr
         <div className="flex items-center justify-between rounded-lg bg-admin-primary-light px-4 py-2 text-sm font-medium text-admin-primary">
           <span>{selected.size} profile(s) selected</span>
           <div className="flex gap-2">
-            <button className="hover:underline" onClick={() => toast.success(`Approved ${selected.size} profiles`)}>
+            <button
+              className="hover:underline"
+              onClick={async () => {
+                const targets = pageItems.filter((p) => selected.has(p.id));
+                await Promise.all(targets.map((p) => updateProfile(p.id, { status: "approved" })));
+                toast.success(`Approved ${targets.length} profile(s)`);
+                setSelected(new Set());
+                await loadProfiles();
+              }}
+            >
               Approve
-            </button>
-            <button className="hover:underline" onClick={() => toast.success(`Notification sent to ${selected.size} profiles`)}>
-              Notify
             </button>
             <button className="hover:underline" onClick={() => setSelected(new Set())}>
               Clear
@@ -173,7 +227,31 @@ export function ProfileManagementView({ gender, profiles }: { gender: Gender; pr
               </tr>
             </thead>
             <tbody>
-              {pageItems.map((p) => (
+              {loading && (
+                <tr>
+                  <td colSpan={8} className="px-4 py-16 text-center text-sm text-zinc-400">
+                    Loading…
+                  </td>
+                </tr>
+              )}
+              {!loading && loadError && (
+                <tr>
+                  <td colSpan={8} className="px-4 py-16 text-center text-sm text-rose-600">
+                    {loadError}{" "}
+                    <button className="underline" onClick={() => loadProfiles()}>
+                      Retry
+                    </button>
+                  </td>
+                </tr>
+              )}
+              {!loading && !loadError && profiles.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="px-4 py-16 text-center text-sm text-zinc-400">
+                    No records found.
+                  </td>
+                </tr>
+              )}
+              {!loading && !loadError && profiles.length > 0 && pageItems.map((p) => (
                 <tr key={p.id} className="border-b border-admin-border last:border-0 hover:bg-admin-surface-2/40">
                   <td className="px-4 py-3.5">
                     <Checkbox checked={selected.has(p.id)} onChange={() => toggleOne(p.id)} />
@@ -215,21 +293,15 @@ export function ProfileManagementView({ gender, profiles }: { gender: Gender; pr
                           <Pencil className="h-4 w-4" /> Edit
                         </DropdownMenuLinkItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onSelect={() => notify("Approved", p)}>
+                        <DropdownMenuItem onSelect={() => approve(p)}>
                           <CheckCircle2 className="h-4 w-4" /> Approve
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => notify("Rejected", p)}>
+                        <DropdownMenuItem onSelect={() => reject(p)}>
                           <XCircle className="h-4 w-4" /> Reject
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => notify("Suspended", p)}>
-                          <Ban className="h-4 w-4" /> Suspend
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => notify("Notification sent", p)}>
-                          <Send className="h-4 w-4" /> Send Notification
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                          onSelect={() => notify("Deleted", p)}
+                          onSelect={() => remove(p)}
                           className="text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
                         >
                           <Trash2 className="h-4 w-4" /> Delete
@@ -239,7 +311,7 @@ export function ProfileManagementView({ gender, profiles }: { gender: Gender; pr
                   </td>
                 </tr>
               ))}
-              {pageItems.length === 0 && (
+              {!loading && !loadError && profiles.length > 0 && pageItems.length === 0 && (
                 <tr>
                   <td colSpan={8} className="px-4 py-16 text-center text-sm text-zinc-400">
                     No profiles match your filters.

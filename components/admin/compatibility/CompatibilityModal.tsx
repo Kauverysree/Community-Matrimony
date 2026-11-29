@@ -54,7 +54,7 @@ export function CompatibilityModal({
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25 }}
         className="relative w-full max-w-md overflow-hidden rounded-3xl shadow-2xl"
-        style={{ background: "linear-gradient(135deg, #fde4e1 0%, #fbeadd 45%, #efe4f5 100%)" }}
+        style={{ background: "linear-gradient(135deg, #fde4e1 0%, #fbeef0 45%, #fdf2f4 100%)" }}
       >
         <button
           onClick={onClose}

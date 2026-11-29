@@ -13,19 +13,32 @@ function gradientFor(seed: string) {
 }
 
 export function Avatar({
+  src,
   alt,
   fallback,
   size = 40,
   className,
 }: {
-  /** Accepted for call-site compatibility; static/remote photos are intentionally not rendered. */
-  src?: string;
+  /** A real uploaded photo URL (profile_picture_url / selfie_url). Falls back to initials when absent. */
+  src?: string | null;
   alt: string;
   fallback?: string;
   size?: number;
   className?: string;
 }) {
   const initials = (fallback ?? alt.trim().slice(0, 2)).toUpperCase();
+
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={alt}
+        className={cn("inline-block shrink-0 rounded-full object-cover", className)}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
 
   return (
     <span

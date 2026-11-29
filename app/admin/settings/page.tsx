@@ -56,7 +56,7 @@ export default function SettingsPage() {
               <Grid>
                 <FormField label="Site Name"><Input defaultValue="Community Matrimony" /></FormField>
                 <FormField label="Support Email"><Input defaultValue="support@communitymatrimony.com" /></FormField>
-                <FormField label="Primary Color"><Input type="color" defaultValue="#6d5ef8" className="h-10 w-full" /></FormField>
+                <FormField label="Primary Color"><Input type="color" defaultValue="#c2707a" className="h-10 w-full" /></FormField>
                 <FormField label="Timezone"><Input defaultValue="Asia/Kolkata" /></FormField>
               </Grid>
               <SaveBar label="General" />

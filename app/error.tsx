@@ -23,7 +23,7 @@ export default function RootError({
       <Heart className="h-9 w-9 fill-wed-flamingo text-wed-flamingo drop-shadow" />
       <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">Something went wrong</h1>
       <p className="max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
-        We hit a snag loading this page. Please try again — if it keeps happening, come back a little later.
+        We hit a snag loading this page. Please try again - if it keeps happening, come back a little later.
       </p>
       <div className="mt-2 flex items-center gap-3">
         <Button onClick={reset}>Try again</Button>

@@ -6,7 +6,7 @@ function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        "rounded-2xl border border-wed-rose/25 bg-white text-zinc-900 shadow-sm dark:text-zinc-50",
+        "rounded-2xl border border-wed-petal bg-white text-zinc-900 shadow-[0_12px_32px_-16px_rgb(107_33_77_/_0.18)] dark:text-zinc-50",
         "[.admin-scope_&]:rounded-2xl [.admin-scope_&]:border-admin-border [.admin-scope_&]:bg-admin-surface [.admin-scope_&]:shadow-sm",
         className,
       )}
@@ -20,7 +20,7 @@ function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement
 }
 
 function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn("text-[15px] font-semibold leading-none tracking-tight", className)} {...props} />;
+  return <h3 className={cn("text-[15px] font-semibold leading-none tracking-tight text-wed-mulberry dark:text-wed-rose", className)} {...props} />;
 }
 
 function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {

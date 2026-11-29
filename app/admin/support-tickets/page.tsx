@@ -25,12 +25,9 @@ interface Ticket {
   messages: { from: string; text: string; time: string }[];
 }
 
-const TICKETS: Ticket[] = [
-  { id: "TCK-2291", subject: "Unable to upload Aadhaar document", requester: "Ananya Sharma", avatar: "https://i.pravatar.cc/100?img=5", priority: "high", status: "open", updatedOn: "10 min ago", messages: [{ from: "Ananya Sharma", text: "The upload keeps failing at 90%.", time: "10 min ago" }] },
-  { id: "TCK-2288", subject: "Refund not credited for cancelled plan", requester: "Karthik Iyer", avatar: "https://i.pravatar.cc/100?img=12", priority: "high", status: "in_progress", updatedOn: "1 hour ago", messages: [{ from: "Karthik Iyer", text: "I cancelled my Gold plan 5 days ago, no refund yet.", time: "1 hour ago" }, { from: "Support Priya", text: "Checking with the finance team, will update shortly.", time: "45 min ago" }] },
-  { id: "TCK-2280", subject: "Profile photo not showing correctly", requester: "Divya Nair", avatar: "https://i.pravatar.cc/100?img=25", priority: "medium", status: "in_progress", updatedOn: "3 hours ago", messages: [{ from: "Divya Nair", text: "My profile picture appears cropped incorrectly.", time: "3 hours ago" }] },
-  { id: "TCK-2265", subject: "Request to merge duplicate profiles", requester: "Vijay Reddy", avatar: "https://i.pravatar.cc/100?img=33", priority: "low", status: "resolved", updatedOn: "1 day ago", messages: [{ from: "Vijay Reddy", text: "I accidentally created two profiles.", time: "2 days ago" }, { from: "Admin Rekha", text: "Merged successfully, please check now.", time: "1 day ago" }] },
-];
+// No SupportTicket table/API exists yet in the backend. This page keeps its
+// UI shell but starts empty rather than showing fabricated tickets.
+const TICKETS: Ticket[] = [];
 
 export default function SupportTicketsPage() {
   const [search, setSearch] = React.useState("");

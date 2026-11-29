@@ -1,7 +1,7 @@
 /**
  * Dev/test-only mock data backing the dashboard module pages (membership,
  * interests, search, profile activity, wedding services, etc). None of these
- * domains have real backend services yet — see docs/MICROSERVICES_ARCHITECTURE.md.
+ * domains have real backend services yet - see docs/MICROSERVICES_ARCHITECTURE.md.
  * Mirrors the style of dashboard-mock.ts until real APIs land.
  */
 
@@ -47,8 +47,8 @@ export interface PaymentRecord {
 }
 
 export const PAYMENT_HISTORY: PaymentRecord[] = [
-  { id: "p1", date: "12 Jan 2026", plan: "Gold — 6 months", amount: "₹6,999", status: "Paid", invoiceId: "INV-20260112" },
-  { id: "p2", date: "18 Jul 2025", plan: "Silver — 3 months", amount: "₹2,999", status: "Paid", invoiceId: "INV-20250718" },
+  { id: "p1", date: "12 Jan 2026", plan: "Gold - 6 months", amount: "₹6,999", status: "Paid", invoiceId: "INV-20260112" },
+  { id: "p2", date: "18 Jul 2025", plan: "Silver - 3 months", amount: "₹2,999", status: "Paid", invoiceId: "INV-20250718" },
   { id: "p3", date: "02 Apr 2025", plan: "Add-on: Horoscope Report", amount: "₹499", status: "Paid", invoiceId: "INV-20250402" },
 ];
 
@@ -108,7 +108,7 @@ export interface SavedSearch {
 
 export const SAVED_SEARCHES: SavedSearch[] = [
   { id: "s1", name: "Chennai Software Professionals", criteria: "Age 26-32 • Chennai • B.E/B.Tech • Hindu", newMatches: 6 },
-  { id: "s2", name: "Doctors — Tamil Nadu", criteria: "Age 27-33 • Tamil Nadu • M.B.B.S/M.D", newMatches: 2 },
+  { id: "s2", name: "Doctors - Tamil Nadu", criteria: "Age 27-33 • Tamil Nadu • M.B.B.S/M.D", newMatches: 2 },
   { id: "s3", name: "Same Star / Rasi Match", criteria: "Rohini/Bharani • Mesha/Simha", newMatches: 4 },
 ];
 
@@ -183,14 +183,14 @@ export interface SuccessStory {
 }
 
 export const SUCCESS_STORIES: SuccessStory[] = [
-  { id: "ss1", couple: "Arjun & Meena", location: "Chennai", marriedOn: "Feb 2026", quote: "We found each other through the AI match suggestions — grateful doesn't cover it!", featured: true },
+  { id: "ss1", couple: "Arjun & Meena", location: "Chennai", marriedOn: "Feb 2026", quote: "We found each other through the AI match suggestions - grateful doesn't cover it!", featured: true },
   { id: "ss2", couple: "Vignesh & Divya", location: "Coimbatore", marriedOn: "Dec 2025", quote: "The horoscope matching feature gave both families confidence from day one.", featured: true },
   { id: "ss3", couple: "Karthik & Anitha", location: "Madurai", marriedOn: "Oct 2025", quote: "Verified profiles made it easy to trust the process. Highly recommended.", featured: false },
   { id: "ss4", couple: "Prakash & Sowmya", location: "Salem", marriedOn: "Aug 2025", quote: "The relationship manager helped us stay focused on the right matches.", featured: false },
 ];
 
 export const TESTIMONIALS = [
-  { id: "t1", name: "Lakshmi R.", text: "Best matrimony experience — genuine profiles and great support team." },
+  { id: "t1", name: "Lakshmi R.", text: "Best matrimony experience - genuine profiles and great support team." },
   { id: "t2", name: "Ganesh M.", text: "Found my life partner within 4 months of joining. Truly grateful." },
   { id: "t3", name: "Revathi N.", text: "The privacy controls made me feel safe sharing my details." },
 ];
@@ -301,7 +301,7 @@ export const SUPPORT_TICKETS = [
 export const COMPANY_LINKS = [
   { id: "about", title: "About Us", description: "Our mission to bring families together with trust and care since 2010." },
   { id: "awards", title: "Awards", description: "Recognized as India's Most Trusted Matrimony Platform, 2023 & 2025." },
-  { id: "careers", title: "Careers", description: "Join our team — 40+ open roles across engineering, product, and support." },
+  { id: "careers", title: "Careers", description: "Join our team - 40+ open roles across engineering, product, and support." },
   { id: "media", title: "Media", description: "Press coverage, brand assets, and media contact information." },
   { id: "blog", title: "Blog", description: "Wedding planning tips, relationship advice, and community stories." },
   { id: "news", title: "News", description: "Latest company announcements and platform updates." },
@@ -318,7 +318,7 @@ export const COMMUNITY_POSTS = [
   { id: "cp1", type: "Marriage Tip", title: "5 Questions to Ask Before Meeting a Match", timeAgo: "2 days ago" },
   { id: "cp2", type: "Relationship Article", title: "Building Trust in the First Few Months", timeAgo: "1 week ago" },
   { id: "cp3", type: "Blog", title: "How Horoscope Matching Actually Works", timeAgo: "2 weeks ago" },
-  { id: "cp4", type: "Community Event", title: "Chennai Meetup — Verified Members Mixer", timeAgo: "3 weeks ago" },
+  { id: "cp4", type: "Community Event", title: "Chennai Meetup - Verified Members Mixer", timeAgo: "3 weeks ago" },
 ];
 
 export const SOCIAL_LINKS = [

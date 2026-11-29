@@ -48,7 +48,7 @@ export default function WeddingServicesPage() {
       <StatTileRow>
         <StatTile icon={Store} label="Vendor Categories" value={CATEGORIES.length} />
         <StatTile icon={Sparkles} label="Listed Vendors" value={totalVendors} />
-        <StatTile icon={CalendarDays} label="Upcoming Muhurtham" value={MUHURTHAM_DATES[0]?.date ?? "—"} />
+        <StatTile icon={CalendarDays} label="Upcoming Muhurtham" value={MUHURTHAM_DATES[0]?.date ?? "-"} />
         <StatTile icon={Star} label="Avg. Rating" value="4.6" />
       </StatTileRow>
 

@@ -2,13 +2,13 @@
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
-import { REVENUE_TREND } from "@/lib/admin/dummy-data";
+import type { RevenuePoint } from "@/lib/admin/dashboard-aggregate";
 import { CHART_GRID, CHART_TEXT } from "@/components/admin/charts/chart-theme";
 
-export function RevenueChart() {
+export function RevenueChart({ data }: { data: RevenuePoint[] }) {
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <BarChart data={REVENUE_TREND} margin={{ left: -12, right: 8 }}>
+      <BarChart data={data} margin={{ left: -12, right: 8 }}>
         <CartesianGrid stroke={CHART_GRID} vertical={false} />
         <XAxis dataKey="month" tick={{ fontSize: 12, fill: CHART_TEXT }} axisLine={false} tickLine={false} />
         <YAxis
