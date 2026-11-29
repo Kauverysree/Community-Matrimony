@@ -1,0 +1,27 @@
+# Community Matrimony backend - one process for every module (app/modules).
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+python-dotenv==1.0.1
+sqlalchemy==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+email-validator==2.2.0
+python-multipart==0.0.20
+httpx==0.28.1
+redis==5.2.1
+tenacity==9.0.0
+sqladmin==0.20.1
+wtforms==3.1.2
+itsdangerous==2.2.0
+boto3==1.35.99
+Pillow==11.1.0
+pillow-heif==0.21.0
+pywebpush==2.4.0
+razorpay==1.4.2
+websockets==13.1
+setuptools==75.6.0

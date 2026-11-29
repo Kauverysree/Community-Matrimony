@@ -23,3 +23,32 @@ __pycache__/
 
 # Environment variables
 .env
+
+# Firebase service-account credentials (never commit — server-side push secrets)
+firebase-service-account*.json
+
+# Local media storage (STORAGE_BACKEND=local) and legacy upload folders —
+# member photos must never be committed.
+services/*/media/
+services/*/uploads/
+
+# Backup copies of .env files (they contain real secrets)
+env.*.txt
+*.env.txt
+.env.*
+!.env.example
+
+# Test upload folders (may contain member photos)
+services/*/_smoketest_uploads/
+
+# Row backups written by scripts/reset_data.py (contain member data)
+backups/
+
+# Single backend: local media, uploads and logs (never commit member media)
+backend/media/
+backend/uploads/
+backend/logs/
+backend/.venv/
+services/*/logs/
+services/*/.venv/
+services/*/venv/

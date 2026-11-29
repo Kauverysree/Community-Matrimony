@@ -1,318 +1,39 @@
-version: "3.8"
-
-# Full microservices architecture: 18 independent services, each owning
-# exactly one PostgreSQL database. auth-service (User Service) is the only
-# one that issues JWTs; every other service verifies them statelessly using
-# the same JWT_SECRET_KEY (see each service's app/core.py get_current_user).
+# Community Matrimony: one backend process (every module) + one PostgreSQL
+# database (a schema per module) + Redis. Run from the repository root:
+#   docker compose -f docker/docker-compose.yml up --build
+# Secrets come from docker/.env (gitignored) or the shell, never this file.
 services:
-  # ===== DATABASES =====
-  auth_db:
+  db:
     image: postgres:16
-    environment: { POSTGRES_DB: CommunityMatrimony2026, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
+    environment:
+      POSTGRES_DB: community_matrimony
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports: ["5432:5432"]
-    volumes: ["auth_db_data:/var/lib/postgresql/data"]
-
-  bride_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: bride_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5433:5432"]
-    volumes: ["bride_db_data:/var/lib/postgresql/data"]
-
-  groom_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: groom_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5434:5432"]
-    volumes: ["groom_db_data:/var/lib/postgresql/data"]
-
-  approval_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: approval_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5435:5432"]
-    volumes: ["approval_db_data:/var/lib/postgresql/data"]
-
-  documents_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: documents_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5436:5432"]
-    volumes: ["documents_db_data:/var/lib/postgresql/data"]
-
-  horoscope_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: horoscope_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5437:5432"]
-    volumes: ["horoscope_db_data:/var/lib/postgresql/data"]
-
-  master_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: master_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5438:5432"]
-    volumes: ["master_db_data:/var/lib/postgresql/data"]
-
-  success_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: success_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5439:5432"]
-    volumes: ["success_db_data:/var/lib/postgresql/data"]
-
-  reports_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: reports_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5440:5432"]
-    volumes: ["reports_db_data:/var/lib/postgresql/data"]
-
-  notif_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: notif_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5441:5432"]
-    volumes: ["notif_db_data:/var/lib/postgresql/data"]
-
-  cms_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: cms_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5442:5432"]
-    volumes: ["cms_db_data:/var/lib/postgresql/data"]
-
-  ads_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: ads_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5443:5432"]
-    volumes: ["ads_db_data:/var/lib/postgresql/data"]
-
-  settings_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: settings_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5444:5432"]
-    volumes: ["settings_db_data:/var/lib/postgresql/data"]
-
-  community_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: community_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5445:5432"]
-    volumes: ["community_db_data:/var/lib/postgresql/data"]
-
-  roles_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: roles_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5446:5432"]
-    volumes: ["roles_db_data:/var/lib/postgresql/data"]
-
-  audit_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: audit_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5447:5432"]
-    volumes: ["audit_db_data:/var/lib/postgresql/data"]
-
-  support_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: support_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5448:5432"]
-    volumes: ["support_db_data:/var/lib/postgresql/data"]
-
-  revenue_db:
-    image: postgres:16
-    environment: { POSTGRES_DB: revenue_db, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-    ports: ["5449:5432"]
-    volumes: ["revenue_db_data:/var/lib/postgresql/data"]
+    volumes: ["db_data:/var/lib/postgresql/data"]
 
   redis:
     image: redis:7-alpine
     ports: ["6379:6379"]
 
-  # ===== SERVICES =====
-  auth_service:
-    build: ./services/auth-service
-    ports: ["8001:8001"]
+  backend:
+    build: ../backend
+    ports: ["8000:8000"]
     environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@auth_db:5432/CommunityMatrimony2026
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/community_matrimony
       REDIS_URL: redis://redis:6379/1
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-      # Read/write DB-console-only connections (see app/core/admin_services.py,
-      # mounted at /admin/<slug>) — hostnames match the service names below.
-      BRIDE_DATABASE_URL: postgresql+asyncpg://postgres:postgres@bride_db:5432/bride_db
-      GROOM_DATABASE_URL: postgresql+asyncpg://postgres:postgres@groom_db:5432/groom_db
-      APPROVAL_DATABASE_URL: postgresql+asyncpg://postgres:postgres@approval_db:5432/approval_db
-      DOCUMENTS_DATABASE_URL: postgresql+asyncpg://postgres:postgres@documents_db:5432/documents_db
-      HOROSCOPE_DATABASE_URL: postgresql+asyncpg://postgres:postgres@horoscope_db:5432/horoscope_db
-      MASTER_DATABASE_URL: postgresql+asyncpg://postgres:postgres@master_db:5432/master_db
-      SUCCESS_DATABASE_URL: postgresql+asyncpg://postgres:postgres@success_db:5432/success_db
-      REPORTS_DATABASE_URL: postgresql+asyncpg://postgres:postgres@reports_db:5432/reports_db
-      NOTIF_DATABASE_URL: postgresql+asyncpg://postgres:postgres@notif_db:5432/notif_db
-      CMS_DATABASE_URL: postgresql+asyncpg://postgres:postgres@cms_db:5432/cms_db
-      ADS_DATABASE_URL: postgresql+asyncpg://postgres:postgres@ads_db:5432/ads_db
-      SETTINGS_DATABASE_URL: postgresql+asyncpg://postgres:postgres@settings_db:5432/settings_db
-      COMMUNITY_DATABASE_URL: postgresql+asyncpg://postgres:postgres@community_db:5432/community_db
-      ROLES_DATABASE_URL: postgresql+asyncpg://postgres:postgres@roles_db:5432/roles_db
-      AUDIT_DATABASE_URL: postgresql+asyncpg://postgres:postgres@audit_db:5432/audit_db
-      SUPPORT_DATABASE_URL: postgresql+asyncpg://postgres:postgres@support_db:5432/support_db
-      REVENUE_DATABASE_URL: postgresql+asyncpg://postgres:postgres@revenue_db:5432/revenue_db
-      # Bride/Groom Service HTTP APIs — profiles created via /api/v1/profiles
-      # are forwarded here so each service's own database stays the source
-      # of truth. No depends_on here (bride_service/groom_service already
-      # depend on auth_service — a mutual depends_on would be circular);
-      # requests just retry-fail gracefully if the target isn't up yet.
-      BRIDE_SERVICE_URL: http://bride_service:8002
-      GROOM_SERVICE_URL: http://groom_service:8003
-    depends_on:
-      [
-        auth_db, redis, bride_db, groom_db, approval_db, documents_db, horoscope_db, master_db,
-        success_db, reports_db, notif_db, cms_db, ads_db, settings_db, community_db, roles_db,
-        audit_db, support_db, revenue_db,
-      ]
-
-  bride_service:
-    build: ./services/bride-service
-    ports: ["8002:8002"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@bride_db:5432/bride_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-      USER_SERVICE_URL: http://auth_service:8001
-    depends_on: [bride_db, auth_service]
-
-  groom_service:
-    build: ./services/groom-service
-    ports: ["8003:8003"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@groom_db:5432/groom_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-      USER_SERVICE_URL: http://auth_service:8001
-    depends_on: [groom_db, auth_service]
-
-  approval_service:
-    build: ./services/approval-service
-    ports: ["8004:8004"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@approval_db:5432/approval_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [approval_db]
-
-  documents_service:
-    build: ./services/documents-service
-    ports: ["8005:8005"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@documents_db:5432/documents_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [documents_db]
-
-  horoscope_service:
-    build: ./services/horoscope-service
-    ports: ["8006:8006"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@horoscope_db:5432/horoscope_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [horoscope_db]
-
-  master_service:
-    build: ./services/master-data-service
-    ports: ["8007:8007"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@master_db:5432/master_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [master_db]
-
-  success_service:
-    build: ./services/success-service
-    ports: ["8008:8008"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@success_db:5432/success_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [success_db]
-
-  reports_service:
-    build: ./services/reports-service
-    ports: ["8009:8009"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@reports_db:5432/reports_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [reports_db]
-
-  notifications_service:
-    build: ./services/notifications-service
-    ports: ["8010:8010"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@notif_db:5432/notif_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [notif_db]
-
-  cms_service:
-    build: ./services/cms-service
-    ports: ["8011:8011"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@cms_db:5432/cms_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [cms_db]
-
-  ads_service:
-    build: ./services/ads-service
-    ports: ["8012:8012"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@ads_db:5432/ads_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [ads_db]
-
-  settings_service:
-    build: ./services/settings-service
-    ports: ["8013:8013"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@settings_db:5432/settings_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [settings_db]
-
-  community_admin_service:
-    build: ./services/community-admin-service
-    ports: ["8014:8014"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@community_db:5432/community_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [community_db]
-
-  roles_permissions_service:
-    build: ./services/roles-permissions-service
-    ports: ["8015:8015"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@roles_db:5432/roles_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [roles_db]
-
-  audit_logs_service:
-    build: ./services/audit-logs-service
-    ports: ["8016:8016"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@audit_db:5432/audit_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [audit_db]
-
-  support_ticket_service:
-    build: ./services/support-ticket-service
-    ports: ["8017:8017"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@support_db:5432/support_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [support_db]
-
-  revenue_service:
-    build: ./services/revenue-service
-    ports: ["8018:8018"]
-    environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@revenue_db:5432/revenue_db
-      JWT_SECRET_KEY: change-me-to-a-random-64-char-secret-in-production
-    depends_on: [revenue_db]
+      INTERNAL_API_URL: http://127.0.0.1:8000
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-to-a-random-64-char-secret-in-production}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-change-me-internal-service-token}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      RAZORPAY_MODE: ${RAZORPAY_MODE:-test}
+    depends_on: [db, redis]
 
 volumes:
-  auth_db_data:
-  bride_db_data:
-  groom_db_data:
-  approval_db_data:
-  documents_db_data:
-  horoscope_db_data:
-  master_db_data:
-  success_db_data:
-  reports_db_data:
-  notif_db_data:
-  cms_db_data:
-  ads_db_data:
-  settings_db_data:
-  community_db_data:
-  roles_db_data:
-  audit_db_data:
-  support_db_data:
-  revenue_db_data:
+  db_data:

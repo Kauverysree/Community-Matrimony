@@ -1,0 +1,9 @@
+# Dev/test-only dependencies, not installed in production.
+-r requirements.txt
+pytest==8.3.4
+pytest-asyncio==0.25.0
+fakeredis==2.26.2
+pip-audit==2.7.3
+# Mocks S3 for tests/auth/test_media.py
+moto[s3]>=5.0.26
+aiosqlite>=0.20.0
