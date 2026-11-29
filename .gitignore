@@ -52,3 +52,6 @@ backend/.venv/
 services/*/logs/
 services/*/.venv/
 services/*/venv/
+
+# Local credentials notes - never commit
+*.local.md

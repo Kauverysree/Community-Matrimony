@@ -13,6 +13,7 @@ import logging
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from sqlalchemy import text
 
 from app.core.migrations import upgrade_all
@@ -83,6 +84,13 @@ app = FastAPI(
 
 for _prefix, _sub in SUB_APPS.items():
     app.mount(f"/{_prefix}", IsolatedMount(_sub))
+
+
+@app.get("/", include_in_schema=False)
+async def root() -> RedirectResponse:
+    """Someone opening the API address in a browser lands on the app's
+    sign-in page instead of a bare "Not Found"."""
+    return RedirectResponse(platform_settings().web_base_url, status_code=307)
 
 
 @app.get("/health", tags=["Health"])

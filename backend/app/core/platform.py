@@ -43,6 +43,9 @@ class PlatformSettings(BaseSettings):
     internal_api_url: str = "http://127.0.0.1:8000"
     # Public origin of this backend, used in links handed to browsers.
     public_api_url: str = "http://localhost:8000"
+    # The web app's address; the API root (GET /) redirects there. Same
+    # variable the auth module uses for password-reset links.
+    web_base_url: str = "http://localhost:3000"
     # One pool per module; keep small so 19 pools fit a free-tier Postgres.
     db_pool_size: int = 2
     db_max_overflow: int = 3
