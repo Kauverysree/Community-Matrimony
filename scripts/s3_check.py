@@ -1,9 +1,9 @@
-"""Verify the S3 media bucket is set up correctly — prints PASS/FAIL per check.
+"""Verify the S3 media bucket is set up correctly - prints PASS/FAIL per check.
 
-Reads the same settings as auth-service (services/auth-service/.env):
+Reads the same settings as the backend auth module (backend/.env):
 AWS_S3_BUCKET, AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY.
 
-    cd services\\auth-service
+    cd backend
     venv\\Scripts\\activate
     python ..\\..\\scripts\\s3_check.py
     python ..\\..\\scripts\\s3_check.py --origin https://your-domain.com
@@ -32,7 +32,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-AUTH_SERVICE_DIR = Path(__file__).resolve().parent.parent / "services" / "auth-service"
+AUTH_SERVICE_DIR = Path(__file__).resolve().parent.parent / "backend"
 sys.path.insert(0, str(AUTH_SERVICE_DIR))
 os.chdir(AUTH_SERVICE_DIR)
 
@@ -41,10 +41,10 @@ try:
     from botocore.config import Config
     from botocore.exceptions import BotoCoreError, ClientError
 except ImportError:
-    print("boto3 is not installed. Run: pip install -r requirements.txt  (inside services\\auth-service)")
+    print("boto3 is not installed. Run: pip install -r requirements.txt  (inside backend)")
     sys.exit(2)
 
-from app.core.config import settings  # noqa: E402
+from app.modules.auth.core.config import settings  # noqa: E402
 
 GREEN, RED, YELLOW, RESET = "\033[32m", "\033[31m", "\033[33m", "\033[0m"
 if os.name == "nt":
@@ -56,7 +56,7 @@ results: list[tuple[str, bool, str]] = []
 def record(name: str, ok: bool, detail: str = "") -> bool:
     results.append((name, ok, detail))
     colour = GREEN if ok else RED
-    print(f"{colour}{'PASS' if ok else 'FAIL'}{RESET}  {name}" + (f"  — {detail}" if detail else ""))
+    print(f"{colour}{'PASS' if ok else 'FAIL'}{RESET}  {name}" + (f"  - {detail}" if detail else ""))
     return ok
 
 
@@ -106,7 +106,7 @@ def main() -> int:
     bucket, region = settings.aws_s3_bucket, settings.aws_region
     print(f"Bucket: {bucket or '(not set)'}   Region: {region}\n")
     if not bucket:
-        record("AWS_S3_BUCKET is set in services/auth-service/.env", False, "fill it in (see docs/S3_SETUP.md)")
+        record("AWS_S3_BUCKET is set in backend/.env", False, "fill it in (see docs/S3_SETUP.md)")
         return 1
     if not (settings.aws_access_key_id and settings.aws_secret_access_key):
         record("AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY are set", False, "fill them in (see docs/S3_SETUP.md)")
@@ -136,7 +136,7 @@ def main() -> int:
     except ClientError as exc:
         code = error_code(exc)
         hint = "bucket name wrong or in another account" if code in ("404", "NoSuchBucket") else "IAM policy missing s3:ListBucket"
-        record("Bucket is reachable", False, f"{code} — {hint}")
+        record("Bucket is reachable", False, f"{code} - {hint}")
         return 1
 
     if args.apply:
@@ -160,7 +160,7 @@ def main() -> int:
                 call()
                 print(f"  applied {label}")
             except ClientError as exc:
-                print(f"  could not apply {label}: {error_code(exc)} (do it in the console — docs/S3_SETUP.md)")
+                print(f"  could not apply {label}: {error_code(exc)} (do it in the console - docs/S3_SETUP.md)")
         print()
 
     # 3. public access block
@@ -168,7 +168,7 @@ def main() -> int:
         cfg = s3.get_public_access_block(Bucket=bucket)["PublicAccessBlockConfiguration"]
         record("Block Public Access is fully ON", all(cfg.values()), str(cfg))
     except ClientError as exc:
-        record("Block Public Access is fully ON", False, f"{error_code(exc)} — enable all 4 switches in the console")
+        record("Block Public Access is fully ON", False, f"{error_code(exc)} - enable all 4 switches in the console")
 
     # 4. CORS
     try:
@@ -180,7 +180,7 @@ def main() -> int:
         )
         record(f"CORS allows POST from {args.origin}", ok, "" if ok else "add the CORS JSON from docs/S3_SETUP.md")
     except ClientError as exc:
-        record(f"CORS allows POST from {args.origin}", False, f"{error_code(exc)} — add the CORS JSON from docs/S3_SETUP.md")
+        record(f"CORS allows POST from {args.origin}", False, f"{error_code(exc)} - add the CORS JSON from docs/S3_SETUP.md")
 
     # 5. lifecycle
     try:
@@ -194,7 +194,7 @@ def main() -> int:
         record("Lifecycle expires tmp/ staging uploads", tmp_rule)
         record("Lifecycle aborts incomplete multipart uploads", abort_rule)
     except ClientError as exc:
-        record("Lifecycle rules configured", False, f"{error_code(exc)} — add the 2 rules from docs/S3_SETUP.md")
+        record("Lifecycle rules configured", False, f"{error_code(exc)} - add the 2 rules from docs/S3_SETUP.md")
 
     # 6. encryption
     try:
@@ -221,21 +221,21 @@ def main() -> int:
         public_url = url.split("?", 1)[0]
         try:
             urllib.request.urlopen(public_url, timeout=15)  # noqa: S310
-            record("Objects are NOT publicly readable", False, "an unsigned request succeeded — turn Block Public Access ON")
+            record("Objects are NOT publicly readable", False, "an unsigned request succeeded - turn Block Public Access ON")
         except urllib.error.HTTPError as http_exc:
             record("Objects are NOT publicly readable", http_exc.code in (401, 403), f"unsigned request -> HTTP {http_exc.code}")
 
         s3.delete_object(Bucket=bucket, Key=key)
         record("App key can DELETE objects", True)
     except (ClientError, BotoCoreError, OSError) as exc:
-        record("Object round-trip (put/get/delete)", False, f"{error_code(exc)} — check the IAM policy in docs/S3_SETUP.md")
+        record("Object round-trip (put/get/delete)", False, f"{error_code(exc)} - check the IAM policy in docs/S3_SETUP.md")
 
     failed = [r for r in results if not r[1]]
     print()
     if failed:
         print(f"{RED}{len(failed)} check(s) failed.{RESET} Fix them using docs/S3_SETUP.md, then re-run.")
         return 1
-    print(f"{GREEN}All {len(results)} checks passed — uploads will go to S3.{RESET} Restart auth-service to pick up .env changes.")
+    print(f"{GREEN}All {len(results)} checks passed - uploads will go to S3.{RESET} Restart the backend to pick up .env changes.")
     return 0
 
 

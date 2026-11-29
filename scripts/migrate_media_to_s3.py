@@ -1,6 +1,6 @@
 """Move every pre-S3 member media file into the media storage (S3).
 
-Before the S3 pipeline, auth-service wrote uploads to its local
+Before the S3 pipeline, the auth service wrote uploads to its local
 ``uploads/`` folder and stored absolute URLs like
 ``http://localhost:8001/uploads/selfies/<profile>_<ts>.jpg`` in:
 
@@ -13,15 +13,15 @@ same pipeline as a new upload (validate, strip EXIF/GPS, sm/md/lg WebP or
 PDF), stores it via MediaService, and rewrites the column to the new
 ``media://`` ref. Older selfie captures (selfie history) are migrated too.
 
-* Idempotent — values that are already ``media://`` refs are skipped, and
+* Idempotent - values that are already ``media://`` refs are skipped, and
   history files already migrated (same SHA-256) are skipped.
 * ``--dry-run`` prints what would happen and changes nothing.
 * ``--delete-local`` removes each local file after it was migrated.
 
-Run from the auth-service folder with its venv active, AFTER filling in the
-AWS settings in services/auth-service/.env:
+Run with the backend venv active, AFTER filling in the
+AWS settings in backend/.env:
 
-    cd services\\auth-service
+    cd backend
     venv\\Scripts\\activate
     python ..\\..\\scripts\\migrate_media_to_s3.py --dry-run
     python ..\\..\\scripts\\migrate_media_to_s3.py
@@ -37,21 +37,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-AUTH_SERVICE_DIR = Path(__file__).resolve().parent.parent / "services" / "auth-service"
+AUTH_SERVICE_DIR = Path(__file__).resolve().parent.parent / "backend"
 sys.path.insert(0, str(AUTH_SERVICE_DIR))
 os.chdir(AUTH_SERVICE_DIR)  # so .env and relative UPLOAD_DIR resolve like the service
 
 from sqlalchemy import select  # noqa: E402
 
-from app.core.config import settings  # noqa: E402
-from app.db.session import AsyncSessionLocal, engine  # noqa: E402
-from app.media.processing import sha256_hex  # noqa: E402
-from app.media.service import MediaService  # noqa: E402
-from app.media.storage import get_storage  # noqa: E402
-from app.media.urls import is_media_ref  # noqa: E402
-from app.models.media_asset import MediaAsset  # noqa: E402
-from app.models.profile import Profile  # noqa: E402
-from app.models.profile_media import ProfilePhoto  # noqa: E402
+from app.modules.auth.core.config import settings  # noqa: E402
+from app.modules.auth.db.session import AsyncSessionLocal, engine  # noqa: E402
+from app.modules.auth.media.processing import sha256_hex  # noqa: E402
+from app.modules.auth.media.service import MediaService  # noqa: E402
+from app.modules.auth.media.storage import get_storage  # noqa: E402
+from app.modules.auth.media.urls import is_media_ref  # noqa: E402
+from app.modules.auth.models.media_asset import MediaAsset  # noqa: E402
+from app.modules.auth.models.profile import Profile  # noqa: E402
+from app.modules.auth.models.profile_media import ProfilePhoto  # noqa: E402
 
 PROFILE_FIELDS = {
     "selfie_url": "selfie",
@@ -91,7 +91,7 @@ async def migrate(dry_run: bool, delete_local: bool) -> Stats:
     storage = get_storage()
     print(f"Storage backend: {storage.name}" + (f" (bucket {settings.aws_s3_bucket})" if storage.name == "s3" else ""))
     if storage.name != "s3":
-        print("WARNING: S3 is not configured — files would be copied into the LOCAL media folder.")
+        print("WARNING: S3 is not configured - files would be copied into the LOCAL media folder.")
         print("         Fill AWS_S3_BUCKET / AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY in .env first.")
     migrated_files: list[Path] = []
 
@@ -193,7 +193,7 @@ def main() -> None:
     parser.add_argument("--delete-local", action="store_true", help="Delete local files after migrating them.")
     args = parser.parse_args()
     stats = asyncio.run(migrate(args.dry_run, args.delete_local))
-    print(("DRY RUN — " if args.dry_run else "") + stats.line())
+    print(("DRY RUN - " if args.dry_run else "") + stats.line())
 
 
 if __name__ == "__main__":

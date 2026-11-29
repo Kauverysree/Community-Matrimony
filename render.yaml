@@ -8,7 +8,7 @@
 #   community-matrimony-db     Postgres, one database, a schema per module
 #   community-matrimony-redis  Key Value (Redis), internal only
 #   community-matrimony-api    the one backend process (every module)
-#   community-matrimony-web    the Next.js app (apps/web, its own repository)
+#   community-matrimony-web    the Next.js app (apps/web)
 #
 # If Render gives a service a different onrender.com address (the name was
 # taken), update PUBLIC_API_URL, CORS_ALLOWED_ORIGINS, WEB_BASE_URL and
@@ -107,9 +107,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    # apps/web is its own git repository.
-    repo: https://github.com/Kauverysree/Community-Matrimony-Web
-    branch: master
+    rootDir: apps/web
     buildCommand: npm ci && npm run build
     startCommand: npm start
     envVars:
