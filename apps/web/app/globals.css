@@ -1,0 +1,448 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+  /* Admin surfaces: the same blush -> fuchsia -> mulberry palette the
+     sign-in screen uses, so admin and member-facing screens read as one
+     product. Values mirror the --color-wed-* tokens below. */
+  --admin-bg: #fbf3f0;
+  --admin-surface: #ffffff;
+  --admin-surface-2: #f9efea;
+  --admin-border: #f6d9d8;
+  --admin-sidebar: #fffcf9;
+  --admin-sidebar-foreground: #8a295e;
+  --admin-primary: #c92f73;
+  --admin-primary-dark: #a52a62;
+  --admin-primary-light: #f9e3e8;
+  --admin-gold: #d85f82;
+  --admin-ring: #d85f82;
+
+  /* Wedding palette, raw values. The --color-wed-* theme tokens below point
+     at these, so a scope can re-skin every wed-* utility by overriding them
+     (see .member-scope). These defaults are the sign-in screen palette. */
+  --wed-blush: #f9efea;
+  --wed-petal: #f6d9d8;
+  --wed-rose: #e7a9b2;
+  --wed-peony: #d97d98;
+  --wed-pink: #d85f82;
+  --wed-flamingo: #d84e71;
+  --wed-fuchsia: #c92f73;
+  --wed-raspberry: #a52a62;
+  --wed-magenta: #8a295e;
+  --wed-mulberry: #6b214d;
+  --wed-gold: #d7b377;
+  --wed-cream: #fff8f3;
+  --wed-ivory: #fffcf9;
+  --wed-brown: #5b3a3a;
+
+  /* Member-area neutrals (page background, body ink, secondary text,
+     hairlines, card shadow). Overridden in .member-scope. */
+  --member-bg: #fbf3f0;
+  --member-ink: #3f3f46;
+  --member-muted: #71717a;
+  --member-line: #f6d9d8;
+  --member-shadow: 0 12px 32px -16px rgb(107 33 77 / 0.18);
+}
+
+/* Member area (app/dashboard): the wine-maroon, soft-pink and gold skin from
+   the dashboard mockup (app/assets/22.png). One place to change the member
+   look: every wed-*, rose-* and pink-* utility inside this scope follows. */
+.member-scope {
+  --wed-blush: #fbecee;
+  --wed-petal: #f3e1e1;
+  --wed-rose: #e2b6be;
+  --wed-peony: #c7788d;
+  --wed-pink: #a3305a;
+  --wed-flamingo: #9a274e;
+  --wed-fuchsia: #8a1c40;
+  --wed-raspberry: #791838;
+  --wed-magenta: #6e1a35;
+  --wed-mulberry: #641630;
+  --wed-gold: #b88a4f;
+  --wed-cream: #fdf8f5;
+  --wed-ivory: #fffdfb;
+  --wed-brown: #4f3535;
+  --member-bg: #fbf5f2;
+  --member-ink: #3f2a30;
+  --member-muted: #8b7a7d;
+  --member-line: #f1e4e2;
+  --member-shadow: 0 1px 2px rgb(100 22 48 / 0.04), 0 10px 28px -18px rgb(100 22 48 / 0.22);
+  --color-member-bg: var(--member-bg);
+  --color-member-ink: var(--member-ink);
+  --color-member-muted: var(--member-muted);
+  --color-member-line: var(--member-line);
+  --color-wed-blush: var(--wed-blush);
+  --color-wed-petal: var(--wed-petal);
+  --color-wed-rose: var(--wed-rose);
+  --color-wed-peony: var(--wed-peony);
+  --color-wed-pink: var(--wed-pink);
+  --color-wed-flamingo: var(--wed-flamingo);
+  --color-wed-fuchsia: var(--wed-fuchsia);
+  --color-wed-raspberry: var(--wed-raspberry);
+  --color-wed-magenta: var(--wed-magenta);
+  --color-wed-mulberry: var(--wed-mulberry);
+  --color-wed-gold: var(--wed-gold);
+  --color-wed-cream: var(--wed-cream);
+  --color-wed-ivory: var(--wed-ivory);
+  --color-wed-brown: var(--wed-brown);
+  background-color: var(--member-bg);
+  color: var(--member-ink);
+
+  /* Density of the whole member area. 1 = the sizes written in the
+     components; below 1 draws every card, icon and line of text smaller so
+     more fits on screen. Phones stay at 1; laptops and desktops use the
+     compact value in the media query below. Change that one number to make
+     the member area larger or smaller everywhere. */
+  --member-zoom: 1;
+  /* Full viewport height as seen from inside the scaled area. Use this
+     instead of 100vh / h-screen for anything inside .member-scope. */
+  --member-vh: calc(100vh / var(--member-zoom));
+}
+
+@media (min-width: 64rem) {
+  .member-scope {
+    --member-zoom: 0.85;
+    zoom: var(--member-zoom);
+  }
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+
+  --admin-bg: #1c1218;
+  --admin-surface: #24181f;
+  --admin-surface-2: #2e1e27;
+  --admin-border: #3f2733;
+  --admin-sidebar: #1a1117;
+  --admin-sidebar-foreground: #e7a9b2;
+  --admin-primary: #d85f82;
+  --admin-primary-dark: #c92f73;
+  --admin-primary-light: #3f2130;
+  --admin-gold: #e7a9b2;
+  --admin-ring: #d85f82;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-lato), Lato, sans-serif;
+
+  /* Luxury floral wedding palette (Blush -> Mulberry) + champagne/cream
+     accents. Uniquely prefixed so it can't collide with Tailwind's
+     built-in rose, pink, and fuchsia color scales. */
+  --color-wed-blush: var(--wed-blush);
+  --color-wed-petal: var(--wed-petal);
+  --color-wed-rose: var(--wed-rose);
+  --color-wed-peony: var(--wed-peony);
+  --color-wed-pink: var(--wed-pink);
+  --color-wed-flamingo: var(--wed-flamingo);
+  --color-wed-fuchsia: var(--wed-fuchsia);
+  --color-wed-raspberry: var(--wed-raspberry);
+  --color-wed-magenta: var(--wed-magenta);
+  --color-wed-mulberry: var(--wed-mulberry);
+  --color-wed-gold: var(--wed-gold);
+  --color-wed-cream: var(--wed-cream);
+  --color-wed-ivory: var(--wed-ivory);
+  --color-wed-brown: var(--wed-brown);
+
+  /* Tailwind's built-in rose-* and pink-* scales are remapped onto the
+     wedding ramp so every ad-hoc `text-rose-600` / `bg-pink-50` already in
+     the codebase lands on the same blush -> fuchsia -> mulberry palette the
+     sign-in screen uses, without touching each call site. */
+  --color-rose-50: #fdf5f3;
+  --color-rose-100: var(--color-wed-blush);
+  --color-rose-200: var(--color-wed-petal);
+  --color-rose-300: var(--color-wed-rose);
+  --color-rose-400: var(--color-wed-peony);
+  --color-rose-500: var(--color-wed-pink);
+  --color-rose-600: var(--color-wed-fuchsia);
+  --color-rose-700: var(--color-wed-raspberry);
+  --color-rose-800: var(--color-wed-magenta);
+  --color-rose-900: var(--color-wed-mulberry);
+  --color-rose-950: #4a1635;
+  --color-pink-50: #fdf5f3;
+  --color-pink-100: var(--color-wed-blush);
+  --color-pink-200: var(--color-wed-petal);
+  --color-pink-300: var(--color-wed-rose);
+  --color-pink-400: var(--color-wed-peony);
+  --color-pink-500: var(--color-wed-pink);
+  --color-pink-600: var(--color-wed-fuchsia);
+  --color-pink-700: var(--color-wed-raspberry);
+  --color-pink-800: var(--color-wed-magenta);
+  --color-pink-900: var(--color-wed-mulberry);
+  --color-pink-950: #4a1635;
+
+  /* Display serif used for the sign-in screen's "Welcome Back" - exposed as
+     the `font-heading` utility. (--font-display itself is the next/font
+     variable set on <html> in app/layout.tsx.) */
+  --font-heading: var(--font-display), "Playfair Display", Georgia, serif;
+
+  /* Brand palette: single source of truth - every component should
+     reference these tokens rather than ad hoc Tailwind color names.
+     Repointed to the wedding palette; admin surfaces stay on their own
+     --admin-* tokens via the .admin-scope overrides below. */
+  --color-brand: var(--color-wed-mulberry);
+  --color-brand-dark: var(--color-wed-magenta);
+  --color-brand-light: var(--color-wed-blush);
+
+  --color-accent: var(--color-wed-flamingo);
+  --color-accent-dark: var(--color-wed-raspberry);
+  --color-accent-light: var(--color-wed-petal);
+
+  /* Member-area neutrals: bg-member-bg, text-member-ink, text-member-muted,
+     border-member-line. */
+  --color-member-bg: var(--member-bg);
+  --color-member-ink: var(--member-ink);
+  --color-member-muted: var(--member-muted);
+  --color-member-line: var(--member-line);
+
+  /* Admin dashboard palette */
+  --color-admin-bg: var(--admin-bg);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-surface-2: var(--admin-surface-2);
+  --color-admin-border: var(--admin-border);
+  --color-admin-sidebar: var(--admin-sidebar);
+  --color-admin-sidebar-foreground: var(--admin-sidebar-foreground);
+  --color-admin-primary: var(--admin-primary);
+  --color-admin-primary-dark: var(--admin-primary-dark);
+  --color-admin-primary-light: var(--admin-primary-light);
+  --color-admin-gold: var(--admin-gold);
+  --color-admin-ring: var(--admin-ring);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-lato), Lato, sans-serif;
+}
+
+/* The whole application standardizes on a single typeface (Lato); the
+   .wedding-scope class is kept as a styling hook for consumer-facing pages
+   but no longer swaps in a different font family. */
+
+@layer utilities {
+  .glass-card {
+    background: color-mix(in oklab, var(--admin-surface) 92%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--admin-border);
+  }
+
+  .shadow-luxe {
+    box-shadow:
+      0 2px 8px -2px rgb(107 33 77 / 0.08),
+      0 12px 32px -8px rgb(107 33 77 / 0.16);
+  }
+
+  .paper-texture {
+    background-color: var(--color-wed-cream);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgb(215 179 119 / 0.06) 0, transparent 45%),
+      radial-gradient(circle at 80% 60%, rgb(216 78 113 / 0.05) 0, transparent 40%),
+      radial-gradient(circle at 50% 90%, rgb(107 33 77 / 0.04) 0, transparent 40%);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--admin-border);
+    border-radius: 9999px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Chrome/Edge autofill paints a blue background over form inputs by
+     default, breaking the white/pink-only palette on login screens. This
+     forces the autofilled field back to white with normal text color. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #27272a !important;
+    caret-color: #27272a;
+  }
+
+  /* Shared text treatments repeated verbatim across 20-25 admin/dashboard
+     files (secondary/help text, section headings). Consolidated here so the
+     class list at each call site stays short and the styling has one source
+     of truth; output CSS is identical to the inlined utility list. */
+  .text-muted {
+    @apply text-sm text-zinc-500 dark:text-zinc-400;
+  }
+
+  .heading-section {
+    @apply font-heading text-[22px] font-normal leading-tight tracking-tight text-wed-mulberry dark:text-wed-rose;
+  }
+
+  /* Sign-in style primary action: fuchsia -> pink pill with a soft glow. */
+  .btn-brand-gradient {
+    @apply rounded-full bg-gradient-to-r from-wed-fuchsia to-wed-pink text-white shadow-[0_10px_24px_-10px_rgb(201_47_115_/_0.7)] transition hover:brightness-105 active:scale-[0.99];
+  }
+  .member-scope .btn-brand-gradient {
+    box-shadow: 0 8px 20px -12px rgb(121 24 56 / 0.75);
+  }
+
+  /* Member-area building blocks (see components/dashboard). */
+  .member-card {
+    @apply rounded-2xl border bg-white;
+    border-color: var(--member-line);
+    box-shadow: var(--member-shadow);
+  }
+  .member-shadow {
+    box-shadow: var(--member-shadow);
+  }
+  .member-eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.28em] text-wed-gold;
+  }
+  /* Dashboard sections show a single row of member cards, with "View All"
+     for the rest. Add this beside MATCH_GRID_CLASS: it keeps exactly as many
+     cards as that grid has columns at each width (2 / 3 / 4 / 5 / 6). */
+  .member-one-row > :nth-child(n + 3) {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .member-one-row > :nth-child(3) {
+      display: block;
+    }
+  }
+  @media (min-width: 48rem) {
+    .member-one-row > :nth-child(4) {
+      display: block;
+    }
+  }
+  @media (min-width: 80rem) {
+    .member-one-row > :nth-child(5) {
+      display: block;
+    }
+  }
+  @media (min-width: 87.5rem) {
+    .member-one-row > :nth-child(6) {
+      display: block;
+    }
+  }
+
+  /* Running strip (member profile "you match on"). The track holds the
+     items twice and slides left by half its width, so the loop is seamless.
+     It pauses under the pointer or keyboard focus, and does not move at all
+     for people who ask their system for reduced motion. */
+  .member-marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+  }
+  .member-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: member-marquee var(--marquee-duration, 30s) linear infinite;
+  }
+  .member-marquee:hover .member-marquee-track,
+  .member-marquee:focus-within .member-marquee-track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .member-marquee {
+      mask-image: none;
+    }
+    .member-marquee-track {
+      width: auto;
+      flex-wrap: wrap;
+      animation: none;
+    }
+    .member-marquee-track > [aria-hidden="true"] {
+      display: none;
+    }
+  }
+
+  .member-pill-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-wed-petal bg-white font-medium text-wed-mulberry transition-colors hover:bg-wed-blush/70;
+  }
+}
+
+/* Dashboard Horoscope wheel (components/dashboard/ZodiacWheel.tsx): the ring
+   of signs turns once every 90 seconds, the dotted inner ring drifts the
+   other way, the Om glows softly and the sparkles twinkle. Change the
+   durations here to make it calmer or livelier. */
+.zodiac-spin,
+.zodiac-spin-reverse {
+  transform-box: view-box;
+  animation: zodiac-spin 90s linear infinite;
+  will-change: transform;
+}
+.zodiac-spin-reverse {
+  animation-duration: 140s;
+  animation-direction: reverse;
+}
+.zodiac-glow {
+  animation: zodiac-glow 5s ease-in-out infinite;
+}
+.zodiac-twinkle {
+  animation: zodiac-twinkle 4.2s ease-in-out infinite;
+}
+@keyframes zodiac-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes zodiac-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes zodiac-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zodiac-spin,
+  .zodiac-spin-reverse,
+  .zodiac-glow,
+  .zodiac-twinkle {
+    animation: none;
+  }
+}
+
+@keyframes member-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  #print-area {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    margin: 12mm;
+  }
+}
