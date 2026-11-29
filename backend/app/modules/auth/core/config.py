@@ -50,19 +50,14 @@ class Settings(BaseSettings):
     # bootstrap-admin page is needed. Never reachable in production regardless.
     enable_demo_admin_register: bool = False
 
-    # Demo logins (superadmin/admin/bride/groom with password = username) are
-    # seeded in development/local/test only. SEED_DEMO_USERS=true forces them
-    # on elsewhere, e.g. a throwaway demo deployment. Never on a real site.
+    # Demo logins (superadmin/admin/communityadmin/bride/groom, password =
+    # username, reset on every start) are seeded in development/local/test.
+    # SEED_DEMO_USERS=true turns them on elsewhere, e.g. the Render demo site.
     seed_demo_users: bool = False
     # Super admin created (or its password re-synced) on every start when both
     # are set. This is how the first admin signs in on a fresh deployment.
     bootstrap_admin_email: str = ""
     bootstrap_admin_password: str = ""
-    # One login per user type (admin, communityadmin, bride, groom), all with
-    # this password, created or re-synced on every start when set. For a
-    # shared demo/staging site: Render generates it (render.yaml), so it is
-    # never password = username like the development logins.
-    demo_accounts_password: str = ""
 
     # Local disk storage for in-app selfie captures (see
     # ProfileService.create's selfie_base64 handling) — mounted read-only at

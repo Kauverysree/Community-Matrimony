@@ -70,20 +70,11 @@ services:
         generateValue: true
       - key: INTERNAL_SERVICE_TOKEN
         generateValue: true
-      # First admin login. The password is generated; read it in the
-      # dashboard (community-matrimony-api -> Environment).
-      - key: BOOTSTRAP_ADMIN_EMAIL
-        value: superadmin
-      - key: BOOTSTRAP_ADMIN_PASSWORD
-        generateValue: true
-      # One login per user type: admin, communityadmin, bride, groom. They
-      # all use this generated password; read it in the dashboard
-      # (community-matrimony-api -> Environment).
-      - key: DEMO_ACCOUNTS_PASSWORD
-        generateValue: true
-      # Keep false: true adds password = username logins (bride/bride ...).
+      # Demo logins, password = username: superadmin, admin, communityadmin,
+      # bride, groom. Set to "false" (and set BOOTSTRAP_ADMIN_EMAIL /
+      # BOOTSTRAP_ADMIN_PASSWORD) before real members use the site.
       - key: SEED_DEMO_USERS
-        value: "false"
+        value: "true"
       # Free web services have no persistent disk: without S3, uploaded
       # photos are lost on every restart. Set these for real media storage.
       - key: AWS_S3_BUCKET

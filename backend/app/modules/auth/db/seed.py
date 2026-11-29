@@ -193,28 +193,24 @@ COMMUNITY_ADMIN_USER = {
 
 
 def seeded_users() -> list[dict]:
-    """Demo logins only where they are safe, plus the env-configured
-    bootstrap super admin (see BOOTSTRAP_ADMIN_* in core/config.py)."""
+    """Demo mode (development/local/test, or SEED_DEMO_USERS=true): one login
+    per user type, password = username, reset on every start:
+    superadmin, admin, communityadmin, bride, groom.
+    Otherwise only the env-configured bootstrap super admin (BOOTSTRAP_ADMIN_*)."""
     demo = settings.seed_demo_users or settings.environment.lower() in DEMO_LOGIN_ENVIRONMENTS
-    users = list(DEFAULT_USERS) if demo else []
     if demo:
-        users.append({**COMMUNITY_ADMIN_USER, "password": "communityadmin"})
-    elif settings.demo_accounts_password:
-        # Shared demo site: the same accounts, with one generated password.
-        password = settings.demo_accounts_password
-        users += [
-            {**u, "password": password, "sync_password": True}
+        return [
+            {**u, "password": u["email"], "sync_password": True}
             for u in [*DEFAULT_USERS, COMMUNITY_ADMIN_USER]
-            if u["email"] != "superadmin"
         ]
     if settings.bootstrap_admin_email and settings.bootstrap_admin_password:
-        users.append({
+        return [{
             "email": settings.bootstrap_admin_email,
             "password": settings.bootstrap_admin_password,
             "role": "super_admin",
             "sync_password": True,
-        })
-    return users
+        }]
+    return []
 
 
 async def seed() -> None:

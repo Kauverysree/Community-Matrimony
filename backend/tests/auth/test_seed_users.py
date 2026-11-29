@@ -3,7 +3,6 @@ from app.modules.auth.db import seed
 
 
 def _emails(monkeypatch, **overrides) -> list[str]:
-    overrides.setdefault("demo_accounts_password", "")
     for key, value in overrides.items():
         monkeypatch.setattr(settings, key, value)
     return [u["email"] for u in seed.seeded_users()]
@@ -39,19 +38,16 @@ def test_demo_logins_can_be_forced_on(monkeypatch):
     assert "bride" in emails
 
 
-def test_demo_accounts_password_creates_one_login_per_user_type(monkeypatch):
+def test_demo_mode_logins_use_username_as_password(monkeypatch):
     monkeypatch.setattr(settings, "environment", "staging")
-    monkeypatch.setattr(settings, "seed_demo_users", False)
-    monkeypatch.setattr(settings, "demo_accounts_password", "generated-Secret-123")
+    monkeypatch.setattr(settings, "seed_demo_users", True)
     monkeypatch.setattr(settings, "bootstrap_admin_email", "superadmin")
-    monkeypatch.setattr(settings, "bootstrap_admin_password", "other-Secret-456")
+    monkeypatch.setattr(settings, "bootstrap_admin_password", "a-generated-secret")
     users = {u["email"]: u for u in seed.seeded_users()}
-    assert set(users) == {"admin", "communityadmin", "bride", "groom", "superadmin"}
-    for email in ("admin", "communityadmin", "bride", "groom"):
-        assert users[email]["password"] == "generated-Secret-123"
-        assert users[email]["sync_password"] is True
-    # superadmin keeps its own bootstrap password, never the shared one
-    assert users["superadmin"]["password"] == "other-Secret-456"
+    assert set(users) == {"superadmin", "admin", "communityadmin", "bride", "groom"}
+    for email, user in users.items():
+        assert user["password"] == email  # bootstrap password never overrides demo mode
+        assert user["sync_password"] is True
     assert users["communityadmin"]["fields"]["community"] == "Iyer"
 
 

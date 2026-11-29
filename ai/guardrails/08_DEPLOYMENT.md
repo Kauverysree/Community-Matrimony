@@ -41,10 +41,10 @@ Environment values are listed in [07_ENVIRONMENTS_AND_CONFIG.md](07_ENVIRONMENTS
 1. Sign in to Render and create a new workspace under the same login (workspace switcher -> New workspace).
 2. In that workspace: New -> Blueprint -> pick the Community-Matrimony repository.
 3. Render prompts for the `sync: false` values (AWS, VAPID, Razorpay keys). They may be left empty.
-4. After the deploy finishes, open `community-matrimony-api` -> Environment and read `BOOTSTRAP_ADMIN_PASSWORD`.
-5. Open the web service and sign in as `superadmin` with that password.
-6. The other logins - `admin`, `communityadmin`, `bride`, `groom` - all use `DEMO_ACCOUNTS_PASSWORD`
-   from the same page.
+4. After the deploy finishes, sign in on the web service with a demo login (password = username):
+   `superadmin`, `admin`, `communityadmin`, `bride` or `groom` (`SEED_DEMO_USERS=true` in render.yaml).
+5. Before real members use the site, set `SEED_DEMO_USERS=false` and set `BOOTSTRAP_ADMIN_EMAIL` and a
+   strong `BOOTSTRAP_ADMIN_PASSWORD` in the dashboard.
 
 ### Free-plan limits
 
