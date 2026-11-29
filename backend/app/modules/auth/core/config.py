@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     # are set. This is how the first admin signs in on a fresh deployment.
     bootstrap_admin_email: str = ""
     bootstrap_admin_password: str = ""
+    # One login per user type (admin, communityadmin, bride, groom), all with
+    # this password, created or re-synced on every start when set. For a
+    # shared demo/staging site: Render generates it (render.yaml), so it is
+    # never password = username like the development logins.
+    demo_accounts_password: str = ""
 
     # Local disk storage for in-app selfie captures (see
     # ProfileService.create's selfie_base64 handling) — mounted read-only at

@@ -43,6 +43,8 @@ Environment values are listed in [07_ENVIRONMENTS_AND_CONFIG.md](07_ENVIRONMENTS
 3. Render prompts for the `sync: false` values (AWS, VAPID, Razorpay keys). They may be left empty.
 4. After the deploy finishes, open `community-matrimony-api` -> Environment and read `BOOTSTRAP_ADMIN_PASSWORD`.
 5. Open the web service and sign in as `superadmin` with that password.
+6. The other logins - `admin`, `communityadmin`, `bride`, `groom` - all use `DEMO_ACCOUNTS_PASSWORD`
+   from the same page.
 
 ### Free-plan limits
 

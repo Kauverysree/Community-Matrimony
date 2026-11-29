@@ -180,11 +180,33 @@ async def sync_demo_member_passwords(session) -> int:
     return changed
 
 
+# Scoped community admin login (see AuthService.create_scoped_admin), scoped
+# to the community of the demo bride/groom profiles below.
+COMMUNITY_ADMIN_USER = {
+    "email": "communityadmin",
+    "role": "admin",
+    "fields": {
+        "username": "communityadmin", "full_name": "Community Admin", "religion": "Hindu",
+        "community": "Iyer", "sub_community": "Iyer", "district": "Thanjavur", "place": "Thanjavur",
+    },
+}
+
+
 def seeded_users() -> list[dict]:
     """Demo logins only where they are safe, plus the env-configured
     bootstrap super admin (see BOOTSTRAP_ADMIN_* in core/config.py)."""
     demo = settings.seed_demo_users or settings.environment.lower() in DEMO_LOGIN_ENVIRONMENTS
     users = list(DEFAULT_USERS) if demo else []
+    if demo:
+        users.append({**COMMUNITY_ADMIN_USER, "password": "communityadmin"})
+    elif settings.demo_accounts_password:
+        # Shared demo site: the same accounts, with one generated password.
+        password = settings.demo_accounts_password
+        users += [
+            {**u, "password": password, "sync_password": True}
+            for u in [*DEFAULT_USERS, COMMUNITY_ADMIN_USER]
+            if u["email"] != "superadmin"
+        ]
     if settings.bootstrap_admin_email and settings.bootstrap_admin_password:
         users.append({
             "email": settings.bootstrap_admin_email,
@@ -221,11 +243,12 @@ async def seed() -> None:
             user = await user_repository.get_by_email(entry["email"])
             if user and entry.get("sync_password") and not verify_password(entry["password"], user.hashed_password):
                 user.hashed_password = hash_password(entry["password"])
-                logger.info("Re-synced bootstrap admin password: %s", entry["email"])
+                logger.info("Re-synced seeded account password: %s", entry["email"])
             if not user:
                 user_kwargs = {"email": entry["email"], "hashed_password": hash_password(entry["password"])}
                 if "id" in entry:
                     user_kwargs["id"] = entry["id"]
+                user_kwargs.update(entry.get("fields", {}))
                 user = User(**user_kwargs)
                 user = await user_repository.create(user)
                 logger.info("Created user: %s", entry["email"])

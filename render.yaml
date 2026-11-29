@@ -76,7 +76,12 @@ services:
         value: superadmin
       - key: BOOTSTRAP_ADMIN_PASSWORD
         generateValue: true
-      # true adds the demo logins (bride/bride, groom/groom, admin/admin).
+      # One login per user type: admin, communityadmin, bride, groom. They
+      # all use this generated password; read it in the dashboard
+      # (community-matrimony-api -> Environment).
+      - key: DEMO_ACCOUNTS_PASSWORD
+        generateValue: true
+      # Keep false: true adds password = username logins (bride/bride ...).
       - key: SEED_DEMO_USERS
         value: "false"
       # Free web services have no persistent disk: without S3, uploaded
