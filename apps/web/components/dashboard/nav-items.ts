@@ -40,11 +40,11 @@ export const SIDEBAR_MAIN_ITEMS: MemberNavItem[] = [HOME, MATCHES, INTERESTS, ME
 /** Sidebar, under the "My Account" label. */
 export const SIDEBAR_ACCOUNT_ITEMS: MemberNavItem[] = [PROFILE, MEMBERSHIP, SETTINGS, HELP];
 
-/** Pills in the top bar. Search is the input beside them, not a pill. */
-export const TOPBAR_ITEMS: MemberNavItem[] = [HOME, MATCHES, INTERESTS];
+/** Links in the top bar, in order. Notification is the bell menu after them. */
+export const TOPBAR_ITEMS: MemberNavItem[] = [HOME, MATCHES, INTERESTS, MESSAGES, SEARCH];
 
 /** Bottom bar on phones. */
-export const MOBILE_ITEMS: MemberNavItem[] = [HOME, MATCHES, INTERESTS, MESSAGES, PROFILE];
+export const MOBILE_ITEMS: MemberNavItem[] = [HOME, MATCHES, INTERESTS, MESSAGES, SEARCH];
 
 export function isNavItemActive(pathname: string | null, href: string): boolean {
   if (!pathname) return false;

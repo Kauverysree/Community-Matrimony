@@ -2,23 +2,28 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { BadgeCheck, Check, Clock, Eye, Inbox, Loader2, Lock, MessageCircle, Send, Star, ThumbsDown, ThumbsUp, Undo2, X } from "lucide-react";
+import { BadgeCheck, Check, Eye, Inbox, Loader2, Lock, MessageCircle, Send, Star, Undo2, X } from "lucide-react";
 
-import { ModuleHeader } from "@/components/dashboard/shared/ModuleHeader";
-import { StatTile, StatTileRow } from "@/components/dashboard/shared/StatTile";
 import { EmptyState } from "@/components/dashboard/shared/EmptyState";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { extractApiErrorMessage } from "@/lib/api/client";
 import { timeAgo } from "@/lib/api/discovery";
+import { cn } from "@/lib/utils";
 import { listMyInterests, respondToInterest, withdrawInterest, type Interest, type MyInterest } from "@/lib/api/profiles";
 
-type TabKey = "received" | "sent" | "accepted" | "declined" | "pending";
-const TABS: TabKey[] = ["received", "sent", "accepted", "declined", "pending"];
+type Box = "received" | "sent";
+type StatusFilter = "all" | "pending" | "accepted" | "declined";
+const BOXES: Box[] = ["received", "sent"];
+const STATUSES: { key: StatusFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "pending", label: "Pending" },
+  { key: "accepted", label: "Accepted/Replied" },
+  { key: "declined", label: "Declined" },
+];
 
 const STATUS_BADGE: Record<MyInterest["status"], { label: string; variant: "warning" | "success" | "danger" | "secondary" }> = {
   pending: { label: "Pending", variant: "warning" },
@@ -27,23 +32,38 @@ const STATUS_BADGE: Record<MyInterest["status"], { label: string; variant: "warn
   withdrawn: { label: "Withdrawn", variant: "secondary" },
 };
 
-const EMPTY: Record<TabKey, string> = {
-  received: "No one has sent you an interest yet - keep your profile updated!",
-  sent: "You haven't sent any interests yet. Find someone in Search and send one.",
-  accepted: "Accepted interests will appear here.",
-  declined: "Declined interests will appear here.",
-  pending: "No pending interests right now.",
+const HEADINGS: Record<Box, Record<StatusFilter, { title: string; description: string; empty: string }>> = {
+  received: {
+    all: { title: "All interests received", description: "Every interest members have sent you", empty: "No one has sent you an interest yet - keep your profile updated!" },
+    pending: { title: "Pending interests", description: "Interests awaiting your response", empty: "No interests are waiting for your response." },
+    accepted: { title: "Accepted interests", description: "Interests you have accepted", empty: "Interests you accept will appear here." },
+    declined: { title: "Declined interests", description: "Interests you have declined", empty: "Interests you decline will appear here." },
+  },
+  sent: {
+    all: { title: "All interests sent", description: "Every interest you have sent", empty: "You haven't sent any interests yet. Find someone in Matches and send one." },
+    pending: { title: "Pending interests", description: "Interests awaiting the member's response", empty: "None of your sent interests are waiting for a reply." },
+    accepted: { title: "Accepted interests", description: "Members who accepted your interest", empty: "Accepted interests will appear here." },
+    declined: { title: "Declined interests", description: "Members who declined your interest", empty: "Declined interests will appear here." },
+  },
 };
 
-function filterInterests(items: MyInterest[], tab: TabKey): MyInterest[] {
-  switch (tab) {
-    case "received":
-      return items.filter((i) => i.direction === "received");
-    case "sent":
-      return items.filter((i) => i.direction === "sent");
-    default:
-      return items.filter((i) => i.status === tab);
-  }
+/** Old links used ?tab=received|sent|pending|accepted|declined. */
+function parseLocation(params: URLSearchParams): { box: Box; status: StatusFilter } {
+  const box = params.get("box") as Box | null;
+  const status = params.get("status") as StatusFilter | null;
+  const tab = params.get("tab");
+  const resolvedBox: Box = box && BOXES.includes(box) ? box : tab === "sent" ? "sent" : "received";
+  const resolvedStatus: StatusFilter =
+    status && STATUSES.some((s) => s.key === status)
+      ? status
+      : tab === "pending" || tab === "accepted" || tab === "declined"
+        ? tab
+        : "all";
+  return { box: resolvedBox, status: resolvedStatus };
+}
+
+function filterInterests(items: MyInterest[], box: Box, status: StatusFilter): MyInterest[] {
+  return items.filter((i) => i.direction === box && (status === "all" || i.status === status));
 }
 
 export default function InterestsPage() {
@@ -61,10 +81,8 @@ export default function InterestsPage() {
 }
 
 function InterestsPageInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const tabParam = searchParams.get("tab") as TabKey | null;
-  const tab: TabKey = tabParam && TABS.includes(tabParam) ? tabParam : "received";
+  const { box, status } = parseLocation(searchParams);
 
   const [items, setItems] = React.useState<MyInterest[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -108,59 +126,73 @@ function InterestsPageInner() {
   };
 
   const all = items ?? [];
-  const count = (t: TabKey) => filterInterests(all, t).length;
+  const heading = HEADINGS[box][status];
+  const visible = filterInterests(all, box, status);
 
   return (
-    <>
-      <ModuleHeader icon={Star} title="Interests" description="Track interests you've sent and received, and respond in one place." />
-
-      <StatTileRow>
-        <StatTile icon={Inbox} label="Received" value={items ? count("received") : "-"} />
-        <StatTile icon={Clock} label="Pending" value={items ? count("pending") : "-"} />
-        <StatTile icon={ThumbsUp} label="Accepted" value={items ? count("accepted") : "-"} />
-        <StatTile icon={ThumbsDown} label="Declined" value={items ? count("declined") : "-"} />
-      </StatTileRow>
-
-      <Tabs value={tab} onValueChange={(t) => router.replace(`/dashboard/interests?tab=${t}`, { scroll: false })}>
-        <TabsList>
-          {TABS.map((t) => (
-            <TabsTrigger key={t} value={t}>
-              <span className="capitalize">{t}</span>
-              {items && <span className="ml-1.5 rounded-full bg-wed-blush px-1.5 text-[10px] font-semibold text-wed-mulberry">{count(t)}</span>}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-
-        {TABS.map((t) => (
-          <TabsContent key={t} value={t}>
-            {error ? (
-              <Card className="border-wed-rose/30">
-                <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
-                  <p className="text-sm text-rose-700">{error}</p>
-                  <Button variant="outline" onClick={() => setReloadToken((n) => n + 1)}>
-                    Retry
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : !items ? (
-              <div className="flex flex-col gap-3">
-                {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-28 animate-pulse rounded-2xl bg-wed-blush/60" />
-                ))}
-              </div>
-            ) : filterInterests(items, t).length === 0 ? (
-              <EmptyState icon={Star} title="Nothing here yet" description={EMPTY[t]} />
-            ) : (
-              <div className="flex flex-col gap-3">
-                {filterInterests(items, t).map((entry) => (
-                  <InterestRow key={entry.id} entry={entry} busy={busy} onAct={act} />
-                ))}
-              </div>
-            )}
-          </TabsContent>
+    <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <aside className="member-card px-6 py-5 lg:sticky lg:top-[92px]">
+        {BOXES.map((b) => (
+          <div key={b} className="border-b border-member-line pb-3 pt-3 first:pt-0 last:border-b-0 last:pb-0">
+            <h2 className={cn("pb-1 text-[15px] text-member-ink", b === box && "font-semibold")}>{b === "received" ? "Interests Received" : "Interests Sent"}</h2>
+            <ul className="flex flex-wrap gap-x-4 lg:flex-col lg:gap-0 lg:pl-4">
+              {STATUSES.map((s) => {
+                const active = b === box && s.key === status;
+                const n = items ? filterInterests(all, b, s.key).length : null;
+                return (
+                  <li key={s.key}>
+                    <Link
+                      href={`/dashboard/interests?box=${b}&status=${s.key}`}
+                      scroll={false}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center justify-between gap-2 py-2 text-[13.5px] transition-colors hover:text-wed-fuchsia",
+                        active ? "font-semibold text-wed-fuchsia" : "text-member-ink",
+                      )}
+                    >
+                      {s.label}
+                      {n !== null && n > 0 && <span className="rounded-full bg-wed-blush px-2 text-[11px] font-semibold text-wed-mulberry">{n}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))}
-      </Tabs>
-    </>
+      </aside>
+
+      <section className="flex min-w-0 flex-col gap-4">
+        <div>
+          <h1 className="text-[22px] font-semibold text-member-ink">{heading.title}</h1>
+          <p className="text-[14px] text-member-ink/80">{heading.description}</p>
+        </div>
+
+        {error ? (
+          <Card className="border-wed-rose/30">
+            <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
+              <p className="text-sm text-rose-700">{error}</p>
+              <Button variant="outline" onClick={() => setReloadToken((n) => n + 1)}>
+                Retry
+              </Button>
+            </CardContent>
+          </Card>
+        ) : !items ? (
+          <div className="flex flex-col gap-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-28 animate-pulse rounded-2xl bg-wed-blush/60" />
+            ))}
+          </div>
+        ) : visible.length === 0 ? (
+          <EmptyState icon={Star} title="Nothing here yet" description={heading.empty} />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {visible.map((entry) => (
+              <InterestRow key={entry.id} entry={entry} busy={busy} onAct={act} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
 

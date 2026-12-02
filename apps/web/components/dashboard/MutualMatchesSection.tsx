@@ -34,7 +34,7 @@ export function MutualMatchesSection() {
       <SectionHeading
         title="Mutual Matches"
         subtitle="You both accepted each other's interest"
-        action={items && items.length > 1 ? { label: `View All (${items.length})`, href: "/dashboard/interests?tab=accepted" } : undefined}
+        action={items && items.length > 1 ? { label: `View All (${items.length})`, href: "/dashboard/interests?box=received&status=accepted" } : undefined}
       />
       {error ? (
         <Card>

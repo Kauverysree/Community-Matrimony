@@ -3,6 +3,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* Urbanist everywhere: older components still name these font tokens. */
+  --font-display: var(--font-urbanist);
+  --font-script: var(--font-urbanist);
+  --font-lato: var(--font-urbanist);
+
   --background: #ffffff;
   --foreground: #171717;
 
@@ -130,7 +135,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-lato), Lato, sans-serif;
+  --font-sans: var(--font-urbanist), Urbanist, system-ui, sans-serif;
 
   /* Luxury floral wedding palette (Blush -> Mulberry) + champagne/cream
      accents. Uniquely prefixed so it can't collide with Tailwind's
@@ -177,10 +182,9 @@
   --color-pink-900: var(--color-wed-mulberry);
   --color-pink-950: #4a1635;
 
-  /* Display serif used for the sign-in screen's "Welcome Back" - exposed as
-     the `font-heading` utility. (--font-display itself is the next/font
-     variable set on <html> in app/layout.tsx.) */
-  --font-heading: var(--font-display), "Playfair Display", Georgia, serif;
+  /* Headings use the same typeface as body text (Urbanist, loaded by
+     next/font in app/layout.tsx) - exposed as the `font-heading` utility. */
+  --font-heading: var(--font-urbanist), Urbanist, system-ui, sans-serif;
 
   /* Brand palette: single source of truth - every component should
      reference these tokens rather than ad hoc Tailwind color names.
@@ -218,10 +222,10 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-lato), Lato, sans-serif;
+  font-family: var(--font-urbanist), Urbanist, system-ui, sans-serif;
 }
 
-/* The whole application standardizes on a single typeface (Lato); the
+/* The whole application standardizes on a single typeface (Urbanist); the
    .wedding-scope class is kept as a styling hook for consumer-facing pages
    but no longer swaps in a different font family. */
 
