@@ -61,11 +61,11 @@ services:
       - key: DB_MAX_OVERFLOW
         value: "2"
       - key: PUBLIC_API_URL
-        value: https://community-matrimony-api.onrender.com
+        value: https://community-matrimony-api-8e71.onrender.com
       - key: CORS_ALLOWED_ORIGINS
-        value: https://community-matrimony-web.onrender.com
+        value: https://community-matrimony-web-a0g6.onrender.com
       - key: WEB_BASE_URL
-        value: https://community-matrimony-web.onrender.com
+        value: https://community-matrimony-web-a0g6.onrender.com
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: INTERNAL_SERVICE_TOKEN
@@ -111,7 +111,7 @@ services:
         value: "22"
       # NEXT_PUBLIC_* are baked in at build time: redeploy after changing.
       - key: NEXT_PUBLIC_API_URL
-        value: https://community-matrimony-api.onrender.com
+        value: https://community-matrimony-api-8e71.onrender.com
       - key: NEXT_PUBLIC_ENABLE_DEMO_LOGIN
         value: "false"
       - key: NEXT_PUBLIC_VAPID_PUBLIC_KEY
